@@ -26,7 +26,7 @@ export default function LiveMonitoring() {
 function LiveWorkspace({ user }) {
   const [{ endpoint, error: configurationError }] = useState(liveConfiguration);
   const [attempt, setAttempt] = useState(0);
-  const [polling, setPolling] = useState(false);
+  const [polling, setPolling] = useState(true);
   const [state, setState] = useState({ data: null, loading: false, error: '', checkedAt: null, denied: false });
   const [now, setNow] = useState(Date.now);
   const [selection, setSelection] = useState(null);
