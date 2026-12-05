@@ -2,10 +2,21 @@
   "schema_version": 1,
   "scope": "isolated ps035 Containerlab only",
   "scenarios": [
+    {"id":"link_r1_r2_down","fault_type":"interface_down","expected_link":"R1-R2","target":"r1 eth1","description":"Bring down the R1-R2 lab interface."},
+    {"id":"link_r1_r3_down","fault_type":"interface_down","expected_link":"R1-R3","target":"r1 eth2","description":"Bring down the R1-R3 lab interface."},
     {"id":"link_r2_r4_down","fault_type":"interface_down","expected_link":"R2-R4","target":"r2 eth2","description":"Bring down the R2-R4 lab interface."},
+    {"id":"link_r3_r4_down","fault_type":"interface_down","expected_link":"R3-R4","target":"r3 eth2","description":"Bring down the R3-R4 lab interface."},
+    {"id":"link_r4_r5_down","fault_type":"interface_down","expected_link":"R4-R5","target":"r4 eth3","description":"Bring down the R4-R5 lab interface."},
     {"id":"bgp_r1_r2_shutdown","fault_type":"bgp_peer_shutdown","expected_link":"R1-R2","target":"r1 neighbor 10.0.12.2","description":"Administratively shut the R1 to R2 BGP peer."},
-    {"id":"route_r5_withdrawal","fault_type":"prefix_withdrawal","expected_link":"R4-R5","target":"r5 192.168.5.1/32","description":"Withdraw R5's lab-only loopback prefix while keeping the link up."},
+    {"id":"bgp_r1_r3_shutdown","fault_type":"bgp_peer_shutdown","expected_link":"R1-R3","target":"r1 neighbor 10.0.13.2","description":"Administratively shut the R1 to R3 BGP peer."},
+    {"id":"bgp_r2_r4_shutdown","fault_type":"bgp_peer_shutdown","expected_link":"R2-R4","target":"r2 neighbor 10.0.24.2","description":"Administratively shut the R2 to R4 BGP peer."},
+    {"id":"bgp_r3_r4_shutdown","fault_type":"bgp_peer_shutdown","expected_link":"R3-R4","target":"r3 neighbor 10.0.34.2","description":"Administratively shut the R3 to R4 BGP peer."},
+    {"id":"bgp_r4_r5_shutdown","fault_type":"bgp_peer_shutdown","expected_link":"R4-R5","target":"r4 neighbor 10.0.45.2","description":"Administratively shut the R4 to R5 BGP peer."},
+    {"id":"degraded_r1_r2","fault_type":"delay_and_loss","expected_link":"R1-R2","target":"r1 eth1","description":"Apply 200 ms delay and 20% packet loss to the R1-R2 lab interface."},
+    {"id":"degraded_r1_r3","fault_type":"delay_and_loss","expected_link":"R1-R3","target":"r1 eth2","description":"Apply 200 ms delay and 20% packet loss to the R1-R3 lab interface."},
     {"id":"degraded_r2_r4","fault_type":"delay_and_loss","expected_link":"R2-R4","target":"r2 eth2","description":"Apply 200 ms delay and 20% packet loss to the R2-R4 lab interface."},
-    {"id":"link_r3_r4_down","fault_type":"interface_down","expected_link":"R3-R4","target":"r3 eth2","description":"Bring down the R3-R4 lab interface."}
+    {"id":"degraded_r3_r4","fault_type":"delay_and_loss","expected_link":"R3-R4","target":"r3 eth2","description":"Apply 200 ms delay and 20% packet loss to the R3-R4 lab interface."},
+    {"id":"degraded_r4_r5","fault_type":"delay_and_loss","expected_link":"R4-R5","target":"r4 eth3","description":"Apply 200 ms delay and 20% packet loss to the R4-R5 lab interface."},
+    {"id":"route_r5_withdrawal","fault_type":"prefix_withdrawal","expected_link":"R4-R5","target":"r5 192.168.5.1/32","description":"Withdraw R5's lab-only loopback prefix while keeping the link up."}
   ]
 }
