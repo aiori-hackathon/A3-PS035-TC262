@@ -1,5 +1,6 @@
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from datetime import datetime, timezone
@@ -30,11 +31,12 @@ def collect_router(router):
 
 
 def collect_snapshot():
-    routers = [collect_router(router) for router in ROUTERS]
+    by_id = {item["id"]: item for item in ROUTERS}
+    with ThreadPoolExecutor(max_workers=max(len(ROUTERS), len(TOPOLOGY["links"]), 1)) as pool:
+        routers = list(pool.map(collect_router, ROUTERS))
+        measurements = list(pool.map(lambda link: probe_link(link, by_id), TOPOLOGY["links"]))
     for router in routers:
         router["healthy_collection"] = router["bgp"]["success"] and router["interfaces"]["success"]
-    by_id = {item["id"]: item for item in ROUTERS}
-    measurements = [probe_link(link, by_id) for link in TOPOLOGY["links"]]
     return {
         "project": TOPOLOGY["name"],
         "collected_at": datetime.now(timezone.utc).isoformat(),

@@ -1,4 +1,5 @@
 """Bounded active ICMP probes across configured lab adjacencies."""
+from concurrent.futures import ThreadPoolExecutor
 import re
 from app.collector.command import run_command
 
@@ -17,13 +18,22 @@ def parse_ping(output):
             'rtt_max_ms': float(summary.group(3)) if summary else None}
 
 
-def probe_link(link, routers_by_id, count=10, timeout=1):
-    observations = []
-    for side, peer_side in (('a', 'b'), ('b', 'a')):
-        router = link[side]
-        source = link[side + '_endpoint']['address']
-        target = link[peer_side + '_endpoint']['address']
-        container = routers_by_id[router]['container']
-        result = run_command(['docker','exec',container,'ping','-n','-I',source,'-c',str(count),'-W',str(timeout),target], timeout=count * (timeout + 1) + 3)
-        observations.append({'router':router,'target':link[peer_side],'target_address':target,**parse_ping(result['output'])})
-    return {'link':link['id'], 'observations':observations}
+def _probe_direction(link, routers_by_id, side, peer_side, count, timeout):
+    router = link[side]
+    source = link[side + '_endpoint']['address']
+    target = link[peer_side + '_endpoint']['address']
+    container = routers_by_id[router]['container']
+    result = run_command(
+        ['docker', 'exec', container, 'ping', '-n', '-i', '0.2', '-I', source, '-c', str(count), '-W', str(timeout), target],
+        timeout=count * (timeout + 1) + 3,
+    )
+    return {'router': router, 'target': link[peer_side], 'target_address': target, **parse_ping(result['output'])}
+
+
+def probe_link(link, routers_by_id, count=3, timeout=1):
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        observations = list(pool.map(
+            lambda pair: _probe_direction(link, routers_by_id, pair[0], pair[1], count, timeout),
+            (('a', 'b'), ('b', 'a')),
+        ))
+    return {'link': link['id'], 'observations': observations}

@@ -15,6 +15,7 @@ class NoRedirect(HTTPRedirectHandler):
 def main():
     endpoint = os.environ['NETSCOPE_UPLOAD_URL']
     token = os.environ['NETSCOPE_INGEST_TOKEN']
+    interval = max(1, int(os.environ.get('NETSCOPE_UPLOAD_INTERVAL', '5')))
     url = urlsplit(endpoint)
     if url.scheme != 'https' or not url.hostname or url.username or url.password or url.query or url.fragment or len(token) < 32:
         raise ValueError('HTTPS upload URL and strong token required')
@@ -28,7 +29,7 @@ def main():
         except Exception as error:
             # Do not print request objects or credentials.
             print('Upload failed:', type(error).__name__, flush=True)
-        time.sleep(60)
+        time.sleep(interval)
 
 
 if __name__ == '__main__':

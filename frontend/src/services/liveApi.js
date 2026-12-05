@@ -48,7 +48,7 @@ export function freshness(data, now = Date.now()) {
   if (!Number.isFinite(observed) || observed > now) return 'Unknown observation time';
   return now - observed > 180000 ? 'Stale telemetry' : 'Recent recorded telemetry';
 }
-export async function fetchLiveSnapshot({ endpoint, user, signal, fetcher = fetch, timeoutMs = 10000, currentUid = () => user?.uid }) {
+export async function fetchLiveSnapshot({ endpoint, user, signal, fetcher = fetch, timeoutMs = 45000, currentUid = () => user?.uid }) {
   if (!endpoint) throw new Error('Live API is not configured.');
   if (!user?.uid) throw Object.assign(new Error('Sign in to access live monitoring.'), { status: 401 });
   const controller = new AbortController();
