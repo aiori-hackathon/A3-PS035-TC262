@@ -30,6 +30,7 @@ import "./styles/DemoEnhancements.css";
 import SaveInvestigation from "./components/SaveInvestigation";
 import LoadingExperience from "./components/LoadingExperience";
 import ManualVsNetscope from "./components/ManualVsNetscope";
+import BenchmarkDashboard from "./components/BenchmarkDashboard";
 
 const SCENARIOS = [
   {
@@ -226,6 +227,7 @@ function App() {
             ["diagnostics", ShieldAlert, "Diagnostics"],
             ["evidence", Database, "Evidence"],
             ["comparison", Zap, "Manual vs NETSCOPE"],
+            ["benchmark", CheckCircle2, "Benchmark Evaluation"],
             ["incident-history", Clock3, "Incidents"],
           ].map(([id, Icon, label]) => (
             <a
@@ -1000,10 +1002,23 @@ function App() {
           <ManualVsNetscope scenarioId={scenarioId} snapshot={data} />
         </section>
 
+        <section id="benchmark" className="section-block">
+          <div className="section-heading">
+            <div>
+              <div style={labelStyle}>07 / EVALUATE</div>
+              <h3 style={{ marginTop: 8 }}>Diagnostic benchmark evaluation.</h3>
+              <p>Held-out accuracy and abstention metrics computed from labeled scenarios using the evaluation pipeline.</p>
+            </div>
+            <span className="pill">Top-1 · Top-3 · Abstention</span>
+          </div>
+
+          <BenchmarkDashboard activeScenarioId={scenarioId} onSelectScenario={changeScenario} />
+        </section>
+
         <section id="incident-history" className="section-block">
           <div className="section-heading">
             <div>
-              <div style={labelStyle}>07 / TRACK</div>
+              <div style={labelStyle}>08 / TRACK</div>
               <h3 style={{ marginTop: 8 }}>Incident records.</h3>
               <p>An incident groups related findings into one trackable event. It records what was affected and when it was detected.</p>
             </div>

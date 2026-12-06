@@ -1,0 +1,75 @@
+{
+  "summary": {
+    "held_out_records": 4,
+    "labeled_records": 4,
+    "fault_cases": 3,
+    "top1_accuracy": 1.0,
+    "top3_accuracy": 1.0,
+    "unsupported_cases": 1,
+    "unsupported_conclusion_rate": 0.0,
+    "unsupported_abstention_accuracy": 1.0,
+    "fault_case_abstention_rate": 0.0,
+    "note": "Metrics are calculated only from supplied held-out labels; this tool does not establish dataset quality or generalize beyond it."
+  },
+  "cases": [
+    {
+      "id": "healthy",
+      "expected": null,
+      "predicted": null,
+      "ranked_links": [],
+      "confidence": null,
+      "severity": null,
+      "fault_type": null,
+      "findings_count": 0,
+      "evidence_count": 0,
+      "incidents_count": 0,
+      "passed": true
+    },
+    {
+      "id": "link_failure",
+      "expected": "R2-R4",
+      "predicted": "R2-R4",
+      "ranked_links": [
+        "R2-R4"
+      ],
+      "confidence": "high",
+      "severity": "critical",
+      "fault_type": "physical_link_failure",
+      "findings_count": 4,
+      "evidence_count": 5,
+      "incidents_count": 1,
+      "passed": true
+    },
+    {
+      "id": "bgp_failure",
+      "expected": "R2-R4",
+      "predicted": "R2-R4",
+      "ranked_links": [
+        "R2-R4"
+      ],
+      "confidence": "high",
+      "severity": "high",
+      "fault_type": "bgp_configuration_error",
+      "findings_count": 3,
+      "evidence_count": 6,
+      "incidents_count": 1,
+      "passed": true
+    },
+    {
+      "id": "multiple_faults",
+      "expected": "R2-R4",
+      "predicted": "R2-R4",
+      "ranked_links": [
+        "R2-R4",
+        "R4-R5"
+      ],
+      "confidence": "high",
+      "severity": "critical",
+      "fault_type": "physical_link_failure",
+      "findings_count": 5,
+      "evidence_count": 11,
+      "incidents_count": 2,
+      "passed": true
+    }
+  ]
+}
