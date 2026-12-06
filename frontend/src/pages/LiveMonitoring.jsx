@@ -7,6 +7,7 @@ import { auth } from '../services/firebase';
 import { fetchLiveSnapshot, freshness, liveConfiguration } from '../services/liveApi';
 import { filterIncidents, incidentSpan } from '../utils/incidentHistory';
 import { filterTrendHistory, summarizeTrendHistory, buildTrendSeriesData, deriveTrendInsight } from '../utils/telemetryTrends';
+import { loadPreferences } from '../utils/preferences';
 import LoadingExperience from '../components/LoadingExperience';
 import '../styles/UserDashboard.css';
 import '../styles/LiveMonitoring.css';
@@ -25,15 +26,16 @@ export default function LiveMonitoring() {
 }
 function LiveWorkspace({ user }) {
   const [{ endpoint, error: configurationError }] = useState(liveConfiguration);
+  const [prefs] = useState(loadPreferences);
   const [attempt, setAttempt] = useState(0);
-  const [polling, setPolling] = useState(true);
+  const [polling, setPolling] = useState(prefs.pollIntervalMs > 0);
   const [state, setState] = useState({ data: null, loading: false, error: '', checkedAt: null, denied: false });
   const [now, setNow] = useState(Date.now);
   const [selection, setSelection] = useState(null);
   const [incidentFilter, setIncidentFilter] = useState('all');
   const [trendWindow, setTrendWindow] = useState(120);
   const [trendLink, setTrendLink] = useState('all');
-  const [trendMode, setTrendMode] = useState('link');
+  const [trendMode, setTrendMode] = useState(prefs.trendMode);
   const [showAllIncidents, setShowAllIncidents] = useState(false);
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 5000); return () => clearInterval(timer); }, []);
   useEffect(() => {
@@ -54,13 +56,13 @@ function LiveWorkspace({ user }) {
         }
       } finally {
         running = false;
-        if (active && polling && !blocked) timer = setTimeout(read, 5000);
+        if (active && polling && !blocked) timer = setTimeout(read, prefs.pollIntervalMs || 5000);
       }
     }
     function visibility() { if (!document.hidden && polling) { clearTimeout(timer); read(); } }
     read(); document.addEventListener('visibilitychange', visibility);
     return () => { active = false; controller.abort(); clearTimeout(timer); document.removeEventListener('visibilitychange', visibility); };
-  }, [endpoint, user, attempt, polling]);
+  }, [endpoint, user, attempt, polling, prefs.pollIntervalMs]);
   const data = state.data;
   const findings = data?.diagnosis.findings || [];
   const related = selection ? findings.filter(item => item.router === selection || data?.diagnosis.candidate_root_causes.some(cause => cause.candidate_link === selection && cause.observations?.some(observation => observation.router === item.router && observation.neighbor === item.neighbor))) : findings;
@@ -128,7 +130,7 @@ function LiveWorkspace({ user }) {
         </div>
         <p className="live-map-disclaimer">Router and link states are drawn from the latest stored snapshot. Select a router to filter its related observations; this page does not control the lab.</p>
       </section>
-      <section className="live-status-strip" aria-label="Connection details"><div className="status-strip-title"><span className={`live-state-dot ${data ? 'is-connected' : state.error ? 'is-error' : ''}`} /><strong>{data ? 'Snapshot received' : connectionLabel}</strong></div><div><small>LAST API CHECK</small><span>{state.checkedAt ? state.checkedAt.toLocaleTimeString() : '—'}</span></div><div><small>TELEMETRY OBSERVED</small><span>{date(data?.observed_at)}</span></div><div><small>SERVER RESPONSE</small><span>{date(data?.served_at)}</span></div><label className="live-poll-toggle"><input type="checkbox" checked={polling} disabled={!endpoint || state.denied} onChange={event => setPolling(event.target.checked)} /><span className="toggle-track" /><span>Auto-check <b>5s</b></span></label></section>
+      <section className="live-status-strip" aria-label="Connection details"><div className="status-strip-title"><span className={`live-state-dot ${data ? 'is-connected' : state.error ? 'is-error' : ''}`} /><strong>{data ? 'Snapshot received' : connectionLabel}</strong></div><div><small>LAST API CHECK</small><span>{state.checkedAt ? state.checkedAt.toLocaleTimeString() : '—'}</span></div><div><small>TELEMETRY OBSERVED</small><span>{date(data?.observed_at)}</span></div><div><small>SERVER RESPONSE</small><span>{date(data?.served_at)}</span></div><label className="live-poll-toggle"><input type="checkbox" checked={polling} disabled={!endpoint || state.denied} onChange={event => setPolling(event.target.checked)} /><span className="toggle-track" /><span>Auto-check <b>{`${Math.round((prefs.pollIntervalMs || 5000) / 1000)}s`}</b></span></label></section>
       {state.error && <div role="alert" className="live-alert-banner"><AlertTriangle size={17} /><div><strong>{state.denied ? 'Access needs attention' : 'Could not refresh the live API'}</strong><span>{state.error} {data && 'Showing the last successful snapshot.'}</span></div><button aria-label="Retry connection" onClick={() => setAttempt(value => value + 1)}><RefreshCw size={15} /></button></div>}
       {data && <>
         <section className="live-panel live-trends-panel" aria-labelledby="trends-title">
