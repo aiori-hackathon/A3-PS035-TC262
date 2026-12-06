@@ -51,3 +51,91 @@ export function investigativeSteps(snapshot, context) {
   steps.push('Confirm competing hypotheses with independent observations before making any network changes.');
   return steps;
 }
+
+export function evidenceCoverageAnalysis(snapshot, selection) {
+  const context = relatedContext(snapshot, selection);
+  const links = (snapshot.topology?.links || []).filter(link => !selection || (selection.kind === 'link' ? link.id === selection.id : [link.a, link.b].some(node => node?.toUpperCase() === selection.id)));
+  const measurements = snapshot.diagnosis?.measurements || [];
+  const measurementByLink = new Map(measurements.map(item => [item.link, item.observations || []]));
+  const contradictions = [];
+
+  for (const link of links) {
+    const probes = measurementByLink.get(link.id) || [];
+    const linkFindings = context.findings.filter(item => item.link === link.id);
+    const linkCauses = context.causes.filter(cause => (cause.suspected_link || cause.candidate_link) === link.id);
+    const linkEvidence = context.evidence.filter(item => item.link === link.id);
+    const physicalOk = ['up', 'probe_reachable', 'observed_healthy'].includes(link.physical_status) || link.status === 'observed_healthy' || linkEvidence.some(item => item.observation === 'direct_link_reachable') || (probes.length > 0 && probes.every(probe => probe.available && probe.packet_loss_percent === 0));
+    const hasRoutingFault = link.bgp_status === 'down' || linkFindings.some(item => String(item.type || '').toLowerCase().includes('bgp') || String(item.type || '').toLowerCase().includes('prefix')) || linkCauses.some(cause => String(cause.type || '').toLowerCase().includes('bgp'));
+
+    if (physicalOk && hasRoutingFault) {
+      contradictions.push({
+        id: `${link.id}-l1-l3-split`,
+        link: link.id,
+        severity: 'high',
+        title: `${link.id}: Physical path healthy while BGP fails`,
+        summary: 'Direct interface/probe checks show physical reachability, contradicting the BGP session or configuration failure on the same link.',
+        signals: ['Physical: reachable (0% loss)', 'Control plane: BGP / routing alert'],
+      });
+    }
+
+    const availableProbes = probes.filter(probe => probe.available);
+    if (availableProbes.length >= 2) {
+      const zeroLoss = availableProbes.some(probe => probe.packet_loss_percent === 0);
+      const hasLoss = availableProbes.some(probe => (probe.packet_loss_percent ?? 0) > 0);
+      if (zeroLoss && hasLoss) {
+        contradictions.push({
+          id: `${link.id}-probe-asymmetry`,
+          link: link.id,
+          severity: 'medium',
+          title: `${link.id}: Directional probe asymmetry`,
+          summary: 'One probe direction succeeded with 0% loss while the reverse direction experienced packet loss.',
+          signals: availableProbes.map(probe => `${String(probe.router).toUpperCase()}→${String(probe.target).toUpperCase()}: ${probe.packet_loss_percent ?? '—'}% loss`),
+        });
+      }
+    }
+  }
+
+  const routers = snapshot.telemetry?.routers || [];
+  const diagCoverage = snapshot.diagnosis?.coverage;
+  const routersTotal = diagCoverage?.routers_total ?? routers.length;
+  const routersCollected = diagCoverage?.routers_collected ?? routers.filter(router => router.healthy_collection === true).length;
+  const incompleteRouters = routers.filter(router => router.healthy_collection !== true).map(router => router.router.toUpperCase());
+
+  const allLinks = snapshot.topology?.links || [];
+  const linksTotal = diagCoverage?.links_total ?? allLinks.length;
+  const measuredLinksCount = diagCoverage?.links_measured ?? allLinks.filter(link => link.physical_status !== 'not_measured' && link.physical_status !== 'unknown').length;
+  const unmeasuredLinks = allLinks.filter(link => link.physical_status === 'not_measured' || link.physical_status === 'unknown').map(link => link.id);
+
+  const missingProbes = [];
+  for (const item of measurements) {
+    for (const probe of item.observations || []) {
+      if (!probe.available) {
+        missingProbes.push(`${item.link} (${String(probe.router).toUpperCase()}→${String(probe.target).toUpperCase()})`);
+      }
+    }
+  }
+
+  const syslogEvents = diagCoverage?.syslog_events ?? snapshot.diagnosis?.syslog_events?.length ?? 0;
+  const gaps = [];
+  if (incompleteRouters.length) gaps.push(`Incomplete router collection: ${incompleteRouters.join(', ')}`);
+  if (unmeasuredLinks.length) gaps.push(`Links without usable physical probe status: ${unmeasuredLinks.join(', ')}`);
+  if (missingProbes.length) gaps.push(`Unavailable probe directions (${missingProbes.length}): ${missingProbes.slice(0, 4).join(', ')}${missingProbes.length > 4 ? '…' : ''}`);
+  if (!context.evidence.length) gaps.push('No supporting evidence items recorded in this context; missing evidence is not proof of health.');
+
+  const totalChecks = routersTotal + linksTotal;
+  const completedChecks = routersCollected + measuredLinksCount;
+  const coveragePercent = totalChecks > 0 ? Math.round((completedChecks / totalChecks) * 100) : 0;
+
+  return {
+    contradictions,
+    coverage: {
+      routersCollected,
+      routersTotal,
+      linksMeasured: measuredLinksCount,
+      linksTotal,
+      syslogEvents,
+      coveragePercent,
+      gaps,
+    },
+  };
+}

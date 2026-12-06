@@ -5,7 +5,7 @@ import { useAuth } from '../contexts/authState';
 import { auth } from '../services/firebase';
 import { liveConfiguration, freshness } from '../services/liveApi';
 import { SCENARIO_IDS } from '../services/demoScenarios';
-import { runInvestigation, relatedContext, investigativeSteps } from '../services/faultInvestigation';
+import { runInvestigation, relatedContext, investigativeSteps, evidenceCoverageAnalysis } from '../services/faultInvestigation';
 import SaveInvestigation from '../components/SaveInvestigation';
 import '../styles/UserDashboard.css';
 import '../styles/LiveMonitoring.css';
@@ -57,6 +57,7 @@ function InvestigationRun({ user, source, scenarioId }) {
   }, [attempt, source, scenarioId, configuration.endpoint, user]);
   const snapshot = state.snapshot;
   const context = snapshot ? relatedContext(snapshot, selection) : null;
+  const analysis = snapshot ? evidenceCoverageAnalysis(snapshot, selection) : null;
   const disabled = source === 'live' && !configuration.endpoint;
   const start = () => { setState({ status: 'loading', snapshot: null, error: '' }); setSelection(null); setAttempt(value => value + 1); };
   return <>
@@ -79,6 +80,26 @@ function InvestigationRun({ user, source, scenarioId }) {
         {snapshot.diagnosis.syslog_events && <><h3>Parsed router log events</h3>{snapshot.diagnosis.syslog_events.length ? snapshot.diagnosis.syslog_events.map((event,index) => <article className="live-record" key={`${event.router}-${index}`}><strong>{text(event.router)} · {text(event.event_type)}</strong><p>{text(event.message)}</p></article>) : <p>No matching events were parsed from the available logs.</p>}</>}
         <h3>Ranked hypotheses ({context.causes.length})</h3>{context.causes.map((cause,index) => <article className="live-record" key={index}><strong>#{cause.rank || index + 1} {text(cause.suspected_link || cause.candidate_link)} · {text(cause.confidence_label || 'confidence not rated')} · score {text(cause.score)}</strong><p>{text(cause.assessment || cause.explanation || cause.reason)}</p><p>Support: {text(cause.evidence || cause.evidence_ids)}</p>{cause.supporting_signals?.map((signal,signalIndex) => <small key={signalIndex} className="live-signal">{text(signal.source)} · {text(signal.type)} · {text(signal.router)} · {text(signal.message)}</small>)}</article>)}{!context.causes.length && <p>No supported correlated hypothesis recorded for this context.</p>}
         {snapshot.diagnosis.optional_model && <div className="live-optional-model"><h3>Optional model comparison <span>EXPERIMENTAL</span></h3><p>{text(snapshot.diagnosis.optional_model.reason)}</p>{snapshot.diagnosis.optional_model.status === 'available' && <><p>Method: {text(snapshot.diagnosis.optional_model.algorithm)} · trained on {text(snapshot.diagnosis.optional_model.training_runs)} runs. Relative scores are not calibrated probabilities.</p>{snapshot.diagnosis.optional_model.predictions.map(item => <p key={item.candidate_link}><strong>{text(item.candidate_link)}</strong> · relative score {text(item.relative_score)}</p>)}<small>Signals considered: {snapshot.diagnosis.optional_model.explanation.map(text).join(', ') || 'none'}</small></>}</div>}
+        <div className="fault-analysis-grid">
+          <section className="fault-analysis-card" aria-label="Contradictory Evidence Analysis">
+            <h3>Contradictory Evidence Analysis ({analysis.contradictions.length})</h3>
+            {analysis.contradictions.length ? analysis.contradictions.map(item => (
+              <article className="live-record fault-contradiction-item" key={item.id}>
+                <strong>{item.title} · {text(item.severity)}</strong>
+                <p>{item.summary}</p>
+                <small>{item.signals.join(' · ')}</small>
+              </article>
+            )) : <p className="fault-analysis-empty">No cross-layer contradictions detected in this scope.</p>}
+          </section>
+          <section className="fault-analysis-card" aria-label="Missing Evidence and Coverage">
+            <h3>Missing Evidence &amp; Coverage ({analysis.coverage.coveragePercent}%)</h3>
+            <div className="fault-coverage-bar" aria-hidden="true"><span style={{ width: `${analysis.coverage.coveragePercent}%` }} /></div>
+            <p className="fault-coverage-stats">{analysis.coverage.routersCollected}/{analysis.coverage.routersTotal} routers · {analysis.coverage.linksMeasured}/{analysis.coverage.linksTotal} links probed · {analysis.coverage.syslogEvents} parsed log events</p>
+            {analysis.coverage.gaps.length ? (
+              <ul className="fault-coverage-gaps">{analysis.coverage.gaps.map(gap => <li key={gap}>{gap}</li>)}</ul>
+            ) : <p className="fault-analysis-empty">Full router and link probe coverage recorded for this snapshot.</p>}
+          </section>
+        </div>
         <h3>Supporting observations ({context.evidence.length})</h3>{context.evidence.map((item,index) => <article className="live-record" key={item.id || index}><strong>{text(item.id)} · {text(item.source)}</strong><p>{text(item.message || item.observation)}</p><small>{text(item.router)} · {date(item.timestamp)}</small></article>)}{!context.evidence.length && <p>No associated evidence recorded. Verify coverage before reaching a conclusion.</p>}
       </section>
       <section className="live-panel fault-step-panel"><div className="fault-step-heading"><span>04</span><div><p>WHAT COULD BE AFFECTED</p><h2>Estimated impact</h2></div></div><p>Impact applies to the full captured result, including faults outside the selected context.</p><p>{text(snapshot.diagnosis.impact_analysis?.limitations || snapshot.diagnosis.impact_analysis?.message)}</p>{(snapshot.diagnosis.impact_analysis?.affected_links || []).map((item,index) => <article className="live-record" key={index}><strong>{text(typeof item === 'string' ? item : item.link)}{item.impact && ` · ${text(item.impact)}`}</strong>{item.assessment && <p>{text(item.assessment)}</p>}</article>)}</section>

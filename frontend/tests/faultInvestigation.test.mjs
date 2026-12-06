@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { runInvestigation, liveInvestigation, relatedContext, investigativeSteps } from '../src/services/faultInvestigation.js';
+import { runInvestigation, liveInvestigation, relatedContext, investigativeSteps, evidenceCoverageAnalysis } from '../src/services/faultInvestigation.js';
 const fixture = async id => JSON.parse(await readFile(new URL(`../public/demo/scenarios/${id}.json`, import.meta.url)));
 const live = {schema_version:1,source:'live',provenance:'backend_recorded_snapshot',observed_at:'2020-01-01T00:00:00Z',served_at:'2020-01-02T00:00:00Z',freshness:'stale',routers:[{id:'R1',status:'attention',collection_ok:true,findings_count:1}],topology:{links:[{id:'R1-R2',a:'R1',b:'R2',status:'suspected',physical_status:'not_measured'}]},diagnosis:{findings:[{router:'R1',neighbor:'peer',type:'bgp_down',severity:'CRITICAL',message:'Idle'}],candidate_root_causes:[{candidate_link:'R1-R2',severity:'CRITICAL',assessment:'Hypothesis',evidence:'Peer Idle',observations:[{router:'R1',neighbor:'peer'}]}]},evidence:[{id:'finding-1',router:'R1',neighbor:'peer',type:'bgp_down',message:'Idle'}],incidents:[],incidents_total:0};
 test('all demo results preserve observations and explicitly label the recorded operation',async()=> {
@@ -41,4 +41,25 @@ test('live requests use supported reader and do not fall back to demo on error',
 test('no findings yields verification guidance, never a healthy conclusion',async()=> {
   const data=await fixture('healthy');
   assert.ok(investigativeSteps(data,relatedContext(data,null)).some(step=>step.includes('does not establish network health')));
+});
+test('evidenceCoverageAnalysis detects L1 vs BGP contradiction and missing probe coverage',async()=> {
+  const bgp=await fixture('bgp_failure');
+  const bgpAnalysis=evidenceCoverageAnalysis(bgp,null);
+  assert.equal(bgpAnalysis.contradictions.length,1);
+  assert.equal(bgpAnalysis.contradictions[0].link,'R2-R4');
+  assert.equal(bgpAnalysis.coverage.coveragePercent,100);
+
+  const partialLive=liveInvestigation({
+    schema_version:1,source:'live',provenance:'backend_recorded_snapshot',
+    observed_at:'2026-12-06T10:00:00Z',served_at:'2026-12-06T10:00:05Z',freshness:'recent',incidents_total:0,
+    routers:[{id:'R1',collection_ok:true,status:'no_findings',findings_count:0},{id:'R2',collection_ok:false,status:'unknown',findings_count:0}],
+    topology:{links:[{id:'R1-R2',a:'R1',b:'R2',status:'unknown',physical_status:'not_measured'}]},
+    diagnosis:{findings:[],candidate_root_causes:[],measurements:[{link:'R1-R2',observations:[{router:'r1',target:'r2',target_address:'10.0.12.2',available:false}]}]},
+    evidence:[],incidents:[],history:[],
+  });
+  const liveAnalysis=evidenceCoverageAnalysis(partialLive,null);
+  assert.equal(liveAnalysis.coverage.routersCollected,1);
+  assert.equal(liveAnalysis.coverage.linksMeasured,0);
+  assert.ok(liveAnalysis.coverage.gaps.some(gap=>gap.includes('R2')));
+  assert.ok(liveAnalysis.coverage.gaps.some(gap=>gap.includes('R1-R2')));
 });
