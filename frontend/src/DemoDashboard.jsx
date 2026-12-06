@@ -125,7 +125,14 @@ function App() {
     return SCENARIOS.some((scenario) => scenario.id === requested) ? requested : "healthy";
   });
   const [selectedLink, setSelectedLink] = useState(null);
-  const [view, setView] = useState("overview");
+  const [view, setView] = useState(() => {
+    const hash = location.hash.replace("#", "");
+    if (["overview", "diagnostics", "evidence", "comparison", "benchmark"].includes(hash)) return hash;
+    if (hash === "topology" || hash === "investigation") return "overview";
+    if (hash === "incident-history") return "evidence";
+    return "overview";
+  });
+  const [showAllSections, setShowAllSections] = useState(false);
   const [reload, setReload] = useState(0);
 
   const { data, loading, error } = useDemoScenario(scenarioId, reload);
@@ -186,8 +193,13 @@ function App() {
     const queryString = query.toString();
     navigate({ pathname: location.pathname, search: queryString ? `?${queryString}` : "", hash: location.hash }, { replace: true });
     clearSelection();
-    setView("overview");
   }
+  function selectTab(id) {
+    setView(id);
+    setShowAllSections(false);
+    navigate({ pathname: location.pathname, search: location.search, hash: `#${id}` }, { replace: true });
+  }
+  const showTab = (id) => showAllSections || view === id;
   function reloadScenario() { clearSelection(); setReload(n => n + 1); }
   function resetScenario() { changeScenario("healthy"); setReload(n => n + 1); }
   function openLink(id) {
@@ -222,23 +234,22 @@ function App() {
         <nav className="navigation" aria-label="Demo navigation">
           <Link className="nav-item" to="/dashboard">My workspace <ArrowUpRight size={16} /></Link>
           {[
-            ["overview", Activity, "Overview"],
-            ["topology", GitBranch, "Topology"],
-            ["diagnostics", ShieldAlert, "Diagnostics"],
-            ["evidence", Database, "Evidence"],
-            ["comparison", Zap, "Manual vs NETSCOPE"],
-            ["benchmark", CheckCircle2, "Benchmark Evaluation"],
-            ["incident-history", Clock3, "Incidents"],
-          ].map(([id, Icon, label]) => (
-            <a
+            ["overview", Activity, "Overview", null],
+            ["diagnostics", ShieldAlert, "Diagnostics", findings.length || null],
+            ["evidence", Database, "Evidence", (evidence.length + incidents.length) || null],
+            ["comparison", Zap, "Manual vs NETSCOPE", null],
+            ["benchmark", CheckCircle2, "Benchmark", null],
+          ].map(([id, Icon, label, badge]) => (
+            <button
               key={id}
-              className={`nav-item ${view === id ? "active" : ""}`}
-              href={`#${id}`}
-              onClick={() => setView(id)}
+              type="button"
+              className={`nav-item demo-nav-btn ${!showAllSections && view === id ? "active" : ""}`}
+              onClick={() => selectTab(id)}
             >
               <Icon size={18} />
-              {label}
-            </a>
+              <span className="demo-nav-label">{label}</span>
+              {badge !== null && <span className="nav-count">{badge}</span>}
+            </button>
           ))}
         </nav>
 
@@ -269,7 +280,16 @@ function App() {
             </p>
           </div>
 
-          <div className="demo-controls"><button className="refresh-button" onClick={resetScenario}>Reset to healthy</button>
+          <div className="demo-controls">
+          <button
+            type="button"
+            className={`refresh-button ${showAllSections ? "is-active-toggle" : ""}`}
+            onClick={() => setShowAllSections((prev) => !prev)}
+          >
+            <Layers size={16} />
+            {showAllSections ? "Focused tabs" : "All sections"}
+          </button>
+          <button className="refresh-button" onClick={resetScenario}>Reset to healthy</button>
           <button
             className="refresh-button"
             onClick={reloadScenario}
@@ -550,6 +570,7 @@ function App() {
         {loading && <LoadingExperience compact title="Staging your lab scenario" message="Loading the recorded router readings and diagnosis for this walkthrough." />}
         {data && <>
         <div className="demo-provenance" role="status"><strong>{data.scenario.name || data.scenario.id}</strong><span>Recorded telemetry: {formatDate(data.telemetry.collected_at)}</span><span>Prerecorded diagnosis · Reload reads the same fixture; no live analysis runs.</span></div>
+        {showTab("overview") && (
         <section className="stats-grid" style={{ marginTop: 25 }}>
           <Metric
             icon={Router}
@@ -579,7 +600,9 @@ function App() {
             accent={causes.length ? "amber" : "green"}
           />
         </section>
+        )}
 
+        {showTab("overview") && (<>
         <section id="topology" className="section-block">
           <div className="section-heading">
             <div>
@@ -846,7 +869,10 @@ function App() {
             </div>
           </section>
         )}
+        </>
+        )}
 
+        {showTab("diagnostics") && (
         <section id="diagnostics" className="section-block">
           <div className="section-heading">
             <div>
@@ -943,7 +969,9 @@ function App() {
             </div>
           </div>
         </section>
+        )}
 
+        {showTab("evidence") && (
         <section id="evidence" className="section-block">
           <div className="section-heading">
             <div>
@@ -988,7 +1016,9 @@ function App() {
             )}
           </div>
         </section>
+        )}
 
+        {showTab("comparison") && (
         <section id="comparison" className="section-block">
           <div className="section-heading">
             <div>
@@ -1001,7 +1031,9 @@ function App() {
 
           <ManualVsNetscope scenarioId={scenarioId} snapshot={data} />
         </section>
+        )}
 
+        {showTab("benchmark") && (
         <section id="benchmark" className="section-block">
           <div className="section-heading">
             <div>
@@ -1014,7 +1046,9 @@ function App() {
 
           <BenchmarkDashboard activeScenarioId={scenarioId} onSelectScenario={changeScenario} />
         </section>
+        )}
 
+        {showTab("evidence") && (
         <section id="incident-history" className="section-block">
           <div className="section-heading">
             <div>
@@ -1062,7 +1096,9 @@ function App() {
             )}
           </div>
         </section>
+        )}
 
+        {showTab("diagnostics") && (
         <section className="section-block">
           <div className="section-heading">
             <div>
@@ -1128,7 +1164,9 @@ function App() {
             </div>
           </div>
         </section>
+        )}
 
+        {showTab("overview") && (
         <section className="section-block router-section">
           <div className="section-heading">
             <div>
@@ -1177,6 +1215,7 @@ function App() {
             })}
           </div>
         </section>
+        )}
 
         <footer className="footer">
           <span>
