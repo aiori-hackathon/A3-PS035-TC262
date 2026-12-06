@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {filterTrendHistory, summarizeTrendHistory} from '../src/utils/telemetryTrends.js';
+import {filterTrendHistory, summarizeTrendHistory, buildTrendSeriesData, deriveTrendInsight} from '../src/utils/telemetryTrends.js';
 
 const origin = Date.parse('2026-11-16T10:00:00Z');
 const history = [
@@ -30,4 +30,31 @@ test('summary reports directional asymmetry and excludes unavailable measurement
   assert.equal(summary.averageRttMs,4);
   assert.equal(summary.averageLossPercent,25);
   assert.equal(summary.peakLossPercent,100);
+});
+
+test('buildTrendSeriesData aggregates per-link and deriveTrendInsight summarizes loss', () => {
+  const sampleHistory = [
+    {
+      observed_at: '2026-12-06T00:40:00Z',
+      links: [
+        { link: 'R1-R2', source_router: 'R1', target_router: 'R2', probes_available: 1, rtt_avg_ms: 0.2, packet_loss_percent: 100 },
+        { link: 'R1-R2', source_router: 'R2', target_router: 'R1', probes_available: 1, rtt_avg_ms: 0.4, packet_loss_percent: 0 },
+      ],
+    },
+    {
+      observed_at: '2026-12-06T00:45:00Z',
+      links: [
+        { link: 'R1-R2', source_router: 'R1', target_router: 'R2', probes_available: 1, rtt_avg_ms: 0.1, packet_loss_percent: 0 },
+        { link: 'R1-R2', source_router: 'R2', target_router: 'R1', probes_available: 1, rtt_avg_ms: 0.2, packet_loss_percent: 0 },
+      ],
+    },
+  ];
+  const perLink = buildTrendSeriesData(sampleHistory, { perLink: true });
+  assert.deepEqual(perLink.series, ['R1-R2']);
+  assert.equal(perLink.rows[0]['R1-R2 loss'], 100);
+  assert.equal(perLink.rows[0]['R1-R2 rtt'], 0.3);
+
+  const insight = deriveTrendInsight(sampleHistory);
+  assert.equal(insight.tone, 'recovered');
+  assert.match(insight.detail, /R1-R2 \(100%/);
 });

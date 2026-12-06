@@ -6,7 +6,7 @@ import { useAuth } from '../contexts/authState';
 import { auth } from '../services/firebase';
 import { fetchLiveSnapshot, freshness, liveConfiguration } from '../services/liveApi';
 import { filterIncidents, incidentSpan } from '../utils/incidentHistory';
-import { filterTrendHistory, summarizeTrendHistory } from '../utils/telemetryTrends';
+import { filterTrendHistory, summarizeTrendHistory, buildTrendSeriesData, deriveTrendInsight } from '../utils/telemetryTrends';
 import LoadingExperience from '../components/LoadingExperience';
 import '../styles/UserDashboard.css';
 import '../styles/LiveMonitoring.css';
@@ -33,6 +33,8 @@ function LiveWorkspace({ user }) {
   const [incidentFilter, setIncidentFilter] = useState('all');
   const [trendWindow, setTrendWindow] = useState(120);
   const [trendLink, setTrendLink] = useState('all');
+  const [trendMode, setTrendMode] = useState('link');
+  const [showAllIncidents, setShowAllIncidents] = useState(false);
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 5000); return () => clearInterval(timer); }, []);
   useEffect(() => {
     if (!endpoint) return;
@@ -88,22 +90,12 @@ function LiveWorkspace({ user }) {
   const linkStatus = link => selectedStatus({ status: link.status === 'healthy' && link.physical_status === 'reachable' ? 'healthy' : link.status });
   const filteredHistory = filterTrendHistory(data?.history || [], { minutes: trendWindow, link: trendLink });
   const trendSummary = summarizeTrendHistory(filteredHistory);
-  const trendSeries = [...new Set(filteredHistory.flatMap(sample => sample.links.map(point => point.source_router && point.target_router ? `${point.source_router} → ${point.target_router}` : point.link)))];
-  const trendRows = filteredHistory.map(sample => {
-    const timestamp = Date.parse(sample.observed_at);
-    const row = { time: Number.isFinite(timestamp) ? new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Unknown' };
-    for (const point of sample.links) {
-      const series = point.source_router && point.target_router ? `${point.source_router} → ${point.target_router}` : point.link;
-      row[`${series} rtt`] = point.rtt_avg_ms;
-      row[`${series} loss`] = point.packet_loss_percent;
-    }
-    return row;
-  });
-  const hasRttHistory = trendRows.some(row => trendSeries.some(series => Number.isFinite(row[`${series} rtt`])));
-  const hasLossHistory = trendRows.some(row => trendSeries.some(series => Number.isFinite(row[`${series} loss`])));
-  const trendColors = ['#c75439','#858047','#64876b','#5b7284','#b78545','#8e6e78'];
-  const chartLegend = <Legend wrapperStyle={{ fontSize: 10, paddingTop: 8 }} />;
-  const chartTooltip = <Tooltip contentStyle={{ border: '1px solid #e3dfd5', borderRadius: 8, background: '#fffdf9', fontSize: 11 }} />;
+  const effectivePerLink = trendLink === 'all' && trendMode === 'link';
+  const { series: trendSeries, rows: trendRows, hasRttHistory, hasLossHistory } = buildTrendSeriesData(filteredHistory, { perLink: effectivePerLink });
+  const trendInsight = deriveTrendInsight(filteredHistory);
+  const trendColors = ['#c75439','#2f7a53','#2b6cb0','#b7791f','#7b4b94','#64876b'];
+  const chartLegend = <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />;
+  const chartTooltip = <Tooltip contentStyle={{ border: '1px solid #d8d2c5', borderRadius: 10, background: '#fffdf9', fontSize: 12, boxShadow: '0 8px 24px #00000012' }} />;
   return <div className="workspace-page live-page">
     <header className="workspace-header"><Link className="workspace-brand" to="/dashboard"><span className="workspace-brand-mark">N</span>NETSCOPE<span className="live-brand-suffix">/ CONTROL ROOM</span></Link><nav aria-label="Workspace"><Link to="/dashboard">Dashboard</Link><Link to="/dashboard/investigations">Investigations</Link><Link to="/dashboard/investigate?source=live">Investigate</Link><Link to="/demo">Demo</Link></nav><div className="live-header-status"><span className={`live-state-dot ${data ? 'is-connected' : state.error ? 'is-error' : ''}`} />{connectionLabel}</div></header>
     <main className="live-main">
@@ -145,9 +137,25 @@ function LiveWorkspace({ user }) {
             <div className="live-trend-window-buttons" role="group" aria-label="Trend time range">
               {[30, 60, 120].map(minutes => <button key={minutes} type="button" aria-pressed={trendWindow === minutes} onClick={() => setTrendWindow(minutes)}>{minutes === 120 ? '2 hours' : `${minutes} min`}</button>)}
             </div>
-            <label className="live-trend-link-filter">Link <select aria-label="Filter trend link" value={trendLink} onChange={event => setTrendLink(event.target.value)}><option value="all">All links</option>{(data.topology.links || []).map(link => <option key={link.id} value={link.id}>{link.a.toUpperCase()} ↔ {link.b.toUpperCase()}</option>)}</select></label>
+            {trendLink === 'all' && (
+              <div className="live-trend-window-buttons" role="group" aria-label="Chart granularity">
+                <button type="button" aria-pressed={trendMode === 'link'} onClick={() => setTrendMode('link')}>Per-link (5)</button>
+                <button type="button" aria-pressed={trendMode === 'directional'} onClick={() => setTrendMode('directional')}>Directional (10)</button>
+              </div>
+            )}
           </div>
-          <p>Each point is an actual probe measurement saved by the VM collector. The time range is anchored to the newest stored sample. Missing points mean no usable probe was recorded; they are not treated as zero.</p>
+          <div className="live-trend-pills" role="group" aria-label="Filter trend by link">
+            <button type="button" className={trendLink === 'all' ? 'is-active' : ''} onClick={() => setTrendLink('all')}>All links</button>
+            {(data.topology.links || []).map(link => (
+              <button key={link.id} type="button" className={trendLink === link.id ? 'is-active' : ''} onClick={() => setTrendLink(link.id)}>
+                {link.a.toUpperCase()} ↔ {link.b.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <div className={`live-trend-insight tone-${trendInsight.tone}`} role="status">
+            <strong>{trendInsight.headline}</strong>
+            <span>{trendInsight.detail}</span>
+          </div>
           <div className="live-trend-summary" aria-label="Selected trend summary">
             <article><small>AVERAGE RTT</small><strong>{trendSummary.averageRttMs === null ? '—' : `${trendSummary.averageRttMs} ms`}</strong></article>
             <article><small>AVERAGE LOSS</small><strong>{trendSummary.averageLossPercent === null ? '—' : `${trendSummary.averageLossPercent}%`}</strong></article>
@@ -155,9 +163,9 @@ function LiveWorkspace({ user }) {
             <article><small>PROBE COVERAGE</small><strong>{trendSummary.probeReadings}/{trendSummary.probeDirections}</strong></article>
           </div>
           {trendRows.length ? <div className="live-trends-grid">
-            <article className="live-chart"><h3>Average round-trip time <span>milliseconds · each direction separately</span></h3>{hasRttHistory ? <ResponsiveContainer width="100%" height={235}><LineChart data={trendRows} margin={{ top: 8, right: 14, bottom: 2, left: -16 }}>{chartTooltip}<CartesianGrid stroke="#e8e4da" strokeDasharray="3 3" /><XAxis dataKey="time" minTickGap={28} tick={{ fill: '#707168', fontSize: 9 }} axisLine={{ stroke: '#d8d4c9' }} tickLine={false} /><YAxis width={48} domain={[0, 'auto']} tick={{ fill: '#707168', fontSize: 9 }} axisLine={false} tickLine={false} />{chartLegend}{trendSeries.map((series,index) => <Line key={series} type="monotone" dataKey={`${series} rtt`} name={series} stroke={trendColors[index % trendColors.length]} strokeWidth={2} dot={false} activeDot={{ r: 4 }} connectNulls={false} isAnimationActive={false} />)}</LineChart></ResponsiveContainer> : <p className="live-trend-empty">No usable RTT samples in this window.</p>}</article>
-            <article className="live-chart"><h3>Packet loss <span>percent · each direction separately</span></h3>{hasLossHistory ? <ResponsiveContainer width="100%" height={235}><LineChart data={trendRows} margin={{ top: 8, right: 14, bottom: 2, left: -16 }}>{chartTooltip}<CartesianGrid stroke="#e8e4da" strokeDasharray="3 3" /><XAxis dataKey="time" minTickGap={28} tick={{ fill: '#707168', fontSize: 9 }} axisLine={{ stroke: '#d8d4c9' }} tickLine={false} /><YAxis width={48} domain={[0, 100]} tick={{ fill: '#707168', fontSize: 9 }} axisLine={false} tickLine={false} />{chartLegend}{trendSeries.map((series,index) => <Line key={series} type="monotone" dataKey={`${series} loss`} name={series} stroke={trendColors[index % trendColors.length]} strokeWidth={2} dot={false} activeDot={{ r: 4 }} connectNulls={false} isAnimationActive={false} />)}</LineChart></ResponsiveContainer> : <p className="live-trend-empty">No usable packet-loss samples in this window.</p>}</article>
-          </div> : <div className="live-trend-empty"><strong>Trend history is building</strong><span>As the VM uploads one-minute snapshots, actual probe samples will appear here. This chart does not invent values for older telemetry.</span></div>}
+            <article className="live-chart"><h3>Average round-trip time <span>{effectivePerLink ? 'milliseconds · per link average' : 'milliseconds · each direction'}</span></h3>{hasRttHistory ? <ResponsiveContainer width="100%" height={240}><LineChart data={trendRows} margin={{ top: 8, right: 14, bottom: 2, left: -12 }}>{chartTooltip}<CartesianGrid stroke="#e8e4da" strokeDasharray="3 3" /><XAxis dataKey="time" minTickGap={28} tick={{ fill: '#707168', fontSize: 10 }} axisLine={{ stroke: '#d8d4c9' }} tickLine={false} /><YAxis width={48} domain={[0, 'auto']} tick={{ fill: '#707168', fontSize: 10 }} axisLine={false} tickLine={false} />{chartLegend}{trendSeries.map((series,index) => <Line key={series} type="monotone" dataKey={`${series} rtt`} name={series} stroke={trendColors[index % trendColors.length]} strokeWidth={2.2} dot={false} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />)}</LineChart></ResponsiveContainer> : <p className="live-trend-empty">No usable RTT samples in this window.</p>}</article>
+            <article className="live-chart"><h3>Packet loss <span>{effectivePerLink ? 'percent · peak across directions' : 'percent · each direction'}</span></h3>{hasLossHistory ? <ResponsiveContainer width="100%" height={240}><LineChart data={trendRows} margin={{ top: 8, right: 14, bottom: 2, left: -12 }}>{chartTooltip}<CartesianGrid stroke="#e8e4da" strokeDasharray="3 3" /><XAxis dataKey="time" minTickGap={28} tick={{ fill: '#707168', fontSize: 10 }} axisLine={{ stroke: '#d8d4c9' }} tickLine={false} /><YAxis width={48} domain={[0, 100]} tick={{ fill: '#707168', fontSize: 10 }} axisLine={false} tickLine={false} />{chartLegend}{trendSeries.map((series,index) => <Line key={series} type="monotone" dataKey={`${series} loss`} name={series} stroke={trendColors[index % trendColors.length]} strokeWidth={2.2} dot={false} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />)}</LineChart></ResponsiveContainer> : <p className="live-trend-empty">No usable packet-loss samples in this window.</p>}</article>
+          </div> : <div className="live-trend-empty"><strong>Trend history is building</strong><span>As the VM uploads snapshots, actual probe samples will appear here.</span></div>}
         </section>
         <section className="live-panel live-detail-panel"><div className="live-heading"><div><p className="live-section-kicker">TRIAGE <span>•</span> RECORDED OBSERVATIONS</p><h2>{selection ? `Signals for ${selection}` : 'Alarms and observations'}</h2></div>{selection && <button onClick={() => setSelection(null)}>Clear filter <X size={14} /></button>}</div><p>Rule-based findings from BGP, interface state, active probes, and available recent logs. This backend does not provide a streaming alarm feed.</p>{related.length ? related.map((item,index) => <article className="live-record" key={index}><strong><AlertTriangle size={14} />{item.type.replaceAll('_',' ')} · {item.severity}</strong><p>{item.message}</p><small>{item.evidence_source?.replaceAll('_',' ') || 'bgp'} · {item.router}{item.neighbor ? ` → ${item.neighbor}` : ''}</small></article>) : <p className="live-empty-message"><Check size={16} /> No matching findings in this stored snapshot.</p>}</section>
         <section className="live-panel live-probes-panel" aria-labelledby="probe-title">
@@ -170,24 +178,31 @@ function LiveWorkspace({ user }) {
             <article><span>Replies received</span><strong>{packetsReceived}<small> / {packetsSent}</small></strong><small>ICMP packets</small></article>
             <article><span>Aggregate packet loss</span><strong className={aggregateLoss === null ? '' : aggregateLoss > 0 ? 'probe-warn-value' : 'probe-good-value'}>{aggregateLoss === null ? '—' : `${aggregateLoss}%`}</strong><small>From measured directions</small></article>
           </div>
-          {probeLinks.length ? <div className="live-probe-grid">{probeLinks.map(link => {
+          {probeLinks.length ? <div className="live-reachability-list">{probeLinks.map(link => {
             const observations = link.observations || [];
             const measured = observations.filter(probe => probe.available && Number.isFinite(probe.packet_loss_percent));
             const linkTone = measured.some(probe => probe.packet_loss_percent >= 100) ? 'critical' : measured.some(probe => probe.packet_loss_percent > 0) ? 'warning' : measured.length === observations.length && measured.length > 0 ? 'good' : 'unknown';
-            const linkLabel = linkTone === 'critical' ? 'No replies' : linkTone === 'warning' ? 'Packet loss' : linkTone === 'good' ? 'Replies both ways' : 'Partial coverage';
-            return <article className={`live-probe-link tone-${linkTone}`} key={link.link}>
-              <div className="live-probe-link-head"><div><span>ADJACENCY</span><h3>{link.link}</h3></div><span className={`live-probe-status tone-${linkTone}`}><i />{linkLabel}</span></div>
-              <div className="live-probe-directions">{observations.map((probe, index) => {
-                const state = probeState(probe);
+            const linkLabel = linkTone === 'critical' ? 'Unreachable' : linkTone === 'warning' ? 'Packet loss' : linkTone === 'good' ? 'Healthy · Both ways' : 'Partial coverage';
+            return <article className={`live-reach-row tone-${linkTone}`} key={link.link}>
+              <div className="live-reach-link">
+                <strong>{link.link}</strong>
+                <span className={`live-probe-status tone-${linkTone}`}><i />{linkLabel}</span>
+              </div>
+              <div className="live-reach-dirs">{observations.map((probe, index) => {
+                const pState = probeState(probe);
                 const sent = Number.isFinite(probe.packets_sent) ? probe.packets_sent : 0;
                 const received = Number.isFinite(probe.packets_received) ? probe.packets_received : 0;
-                const replyRate = sent > 0 ? Math.max(0, Math.min(100, received / sent * 100)) : 0;
-                return <div className={`live-probe-direction tone-${state.tone}`} key={`${probe.router}-${probe.target_address || index}`}>
-                  <div className="live-probe-direction-head"><div><strong>{probe.router?.toUpperCase() || 'Router'} <span>to</span> {probe.target?.toUpperCase() || 'peer'}</strong><small>{probe.target_address || 'Target not recorded'}</small></div><span className={`live-probe-status tone-${state.tone}`}><i />{state.label}</span></div>
-                  {probe.available ? <>
-                    <div className="live-probe-metrics"><div><strong>{probe.packets_received ?? '—'}<small>/{probe.packets_sent ?? '—'}</small></strong><span>Replies</span></div><div><strong>{Number.isFinite(probe.packet_loss_percent) ? `${probe.packet_loss_percent}%` : '—'}</strong><span>Packet loss</span></div><div><strong>{probeRtt(probe.rtt_avg_ms)}</strong><span>Average RTT</span></div></div>
-                    <div className="live-probe-meter" role="img" aria-label={`${probe.packets_received ?? 0} of ${probe.packets_sent ?? 0} probe replies`}><span style={{ width: `${replyRate}%` }} /></div>
-                  </> : <p className="live-probe-unavailable">No usable ping summary was recorded for this direction.</p>}
+                const replyRate = sent > 0 ? Math.max(0, Math.min(100, (received / sent) * 100)) : 0;
+                return <div className={`live-reach-dir tone-${pState.tone}`} key={`${probe.router}-${probe.target_address || index}`}>
+                  <div className="live-reach-dir-top">
+                    <span><b>{probe.router?.toUpperCase() || 'Router'}</b> → <b>{probe.target?.toUpperCase() || 'Peer'}</b> <small>({probe.target_address || '—'})</small></span>
+                    {probe.available ? (
+                      <span className="live-reach-stats">{received}/{sent} replies · {probe.packet_loss_percent ?? '—'}% loss · {probeRtt(probe.rtt_avg_ms)}</span>
+                    ) : (
+                      <span className="live-reach-stats is-missing">Probe unavailable</span>
+                    )}
+                  </div>
+                  <div className="live-probe-meter" aria-hidden="true"><span style={{ width: `${probe.available ? replyRate : 0}%` }} /></div>
                 </div>;
               })}</div>
             </article>;
@@ -205,17 +220,33 @@ function LiveWorkspace({ user }) {
             <button aria-pressed={incidentFilter === 'resolved'} onClick={() => setIncidentFilter('resolved')}>Resolved ({resolvedIncidentCount})</button>
           </div></div>
           <p>Up to 50 recent records are shown, along with any active incidents. The filter applies to this stored history.</p>
-          {visibleIncidents.map((incident,index) => <article className="live-record" key={incident.incident_id || index}>
-            <strong>{incident.incident_id || `Incident ${index + 1}`} · {incident.status || 'Status unavailable'}</strong>
-            <p>{incident.candidate_link || 'Link unavailable'} · {incident.severity || 'Severity unavailable'}</p>
-            {incident.assessment && <p>{incident.assessment}</p>}
-            <dl className="incident-timeline" aria-label="Incident timeline">
-              <div><dt>First observed</dt><dd>{date(incident.first_detected_at)}</dd></div>
-              <div><dt>Last observed</dt><dd>{date(incident.last_observed_at)}</dd></div>
-              {incident.status === 'RESOLVED' && <div><dt>Resolved</dt><dd>{date(incident.resolved_at)}</dd></div>}
-              <div><dt>Observed span</dt><dd>{incidentSpan(incident) || 'Not available'}</dd></div>
-            </dl>
-          </article>)}
+          <div className="live-incident-list">
+            {(showAllIncidents ? visibleIncidents : visibleIncidents.slice(0, 4)).map((incident,index) => {
+              const isActive = incident.status === 'ACTIVE';
+              return <article className={`live-incident-card ${isActive ? 'is-active' : 'is-resolved'}`} key={incident.incident_id || index}>
+                <div className="live-incident-head">
+                  <div className="live-incident-badges">
+                    <span className={`live-inc-status ${isActive ? 'is-active' : 'is-resolved'}`}>{incident.status || 'UNKNOWN'}</span>
+                    <strong className="live-inc-id">{incident.incident_id || `Incident ${index + 1}`}</strong>
+                    <span className="live-inc-link">{incident.candidate_link || 'Link N/A'}</span>
+                    <span className="live-inc-sev">{incident.severity || 'N/A'}</span>
+                  </div>
+                  <span className="live-inc-span">{incidentSpan(incident) || '—'}</span>
+                </div>
+                {incident.assessment && <p className="live-inc-desc">{incident.assessment}</p>}
+                <div className="live-inc-meta">
+                  <span><b>Detected:</b> {date(incident.first_detected_at)}</span>
+                  <span><b>Last seen:</b> {date(incident.last_observed_at)}</span>
+                  {incident.status === 'RESOLVED' && <span><b>Resolved:</b> {date(incident.resolved_at)}</span>}
+                </div>
+              </article>;
+            })}
+          </div>
+          {visibleIncidents.length > 4 && (
+            <button type="button" className="live-inc-toggle" onClick={() => setShowAllIncidents(prev => !prev)}>
+              {showAllIncidents ? 'Show fewer incidents' : `Show all ${visibleIncidents.length} incidents`}
+            </button>
+          )}
           {!data.incidents.length && <p>No stored incident records available.</p>}
           {data.incidents.length > 0 && !visibleIncidents.length && <p>No incidents match this filter.</p>}
           <small className="incident-total">Total stored incident records: {data.incidents_total}. History is bounded by backend retention.</small>
