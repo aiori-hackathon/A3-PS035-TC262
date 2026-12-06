@@ -1,97 +1,125 @@
-# NETSCOPE — Evidence-Led Network Fault Localization & Live Telemetry
+<div align="center">
 
-NETSCOPE is an evidence-first network operations and fault localization platform built for **PS-035**. It collects telemetry from a 5-router Containerlab FRRouting topology (`R1`–`R5`), correlates interface state, active ICMP probes, BGP session health, and router logs into ranked root-cause hypotheses, and streams snapshots to a Firebase-authenticated React operations console.
+# 🌐 NETSCOPE
 
-- **Live Frontend (Vercel):** https://netscope-tech.vercel.app/
-- **Live Backend API (Render):** https://netscope-api.onrender.com
+### Evidence-Led Network Fault Localization & Live Telemetry Control Room
+
+[![Live Frontend](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://netscope-tech.vercel.app/)
+[![Backend API](https://img.shields.io/badge/API-Render-46E3B7?style=for-the-badge&logo=render&logoColor=000000)](https://netscope-api.onrender.com)
+[![React 19](https://img.shields.io/badge/Frontend-React_19_+_Vite-61DAFB?style=for-the-badge&logo=react&logoColor=000000)](frontend/package.json)
+[![Python Flask](https://img.shields.io/badge/Backend-Python_Flask-3776AB?style=for-the-badge&logo=python&logoColor=white)](app/api/main.py)
+[![Containerlab](https://img.shields.io/badge/Lab-Containerlab_FRR_10.7-EA7850?style=for-the-badge&logo=docker&logoColor=white)](lab/ps035.clab.yml)
+[![Tests](https://img.shields.io/badge/Tests-110_Passing_(41_Py_%7C_69_JS)-578866?style=for-the-badge)](#7-testing--verification)
+
+**Problem Statement PS-035** · Collects live telemetry from a 5-router Containerlab network (`R1`–`R5`), separates physical link breaks from BGP/routing failures, and streams real-time root-cause diagnosis to an authenticated React operations console in **~5–10 seconds**.
+
+[🚀 Open Live App](https://netscope-tech.vercel.app/) · [🧪 Interactive Demo](https://netscope-tech.vercel.app/demo) · [📡 Architecture](#1-system-architecture) · [⚡ Fault Lab](#6-ubuntu-lab-collector--live-fault-injection)
+
+</div>
 
 ---
 
-## Table of Contents
-
-1. [System Architecture](#1-system-architecture)
-2. [Key Features](#2-key-features)
-3. [Network Topology (`PS-035`)](#3-network-topology-ps-035)
-4. [Repository Structure](#4-repository-structure)
-5. [Local Development Setup](#5-local-development-setup)
-6. [Ubuntu Lab Collector & Live Fault Injection](#6-ubuntu-lab-collector--live-fault-injection)
-7. [Testing & Verification](#7-testing--verification)
-8. [Backend API Reference](#8-backend-api-reference)
-9. [Documentation Index](#9-documentation-index)
+> [!IMPORTANT]
+> **Read-Only Cloud Boundary:** Neither the Vercel frontend nor the Render API ever invokes Docker or SSHs into routers. Only the hardened [netscope-telemetry.service](deploy/systemd/netscope-telemetry.service) on the Ubuntu lab VM reads router state and pushes bounded snapshots over HTTPS.
 
 ---
 
 ## 1. System Architecture
 
-```text
-+-----------------------------------+        HTTPS POST (/api/telemetry/ingest)
-|  Ubuntu VM (Containerlab PS-035)  | -------------------------------------------+
-|  • 5 FRR 10.7.1 Routers (R1–R5)   |                                            v
-|  • Parallel Collector + Probes    |                            +-------------------------------+
-|  • systemd Uploader (~5s cycle)   |                            |  Flask API (Render)           |
-+-----------------------------------+                            |  • Diagnosis & Impact Engine  |
-                                                                 |  • Incident Lifecycle Tracker |
-+-----------------------------------+        HTTPS GET           |  • Firebase Token Auth        |
-|  React 19 Web App (Vercel)        | <------------------------> +---------------+---------------+
-|  • /demo (Tabbed Walkthrough)     |     (/api/live/snapshot)                   |
-|  • /dashboard/live (5s Auto-Poll) |                                            v
-|  • /dashboard/investigate         |                            +-------------------------------+
-|  • /dashboard/investigations      |                            |  Firebase Auth & Firestore    |
-|  • /dashboard/settings            |                            +-------------------------------+
-+-----------------------------------+
-```
+```mermaid
+flowchart LR
+  subgraph VM["Ubuntu Lab VM (Containerlab PS-035)"]
+    R["5 FRR Routers<br/>(R1 - R5)"] --> C["Parallel Collector + ICMP Probes<br/>(~2s ThreadPool sweep)"]
+    C --> U["systemd Uploader<br/>(5s interval)"]
+  end
 
-- **Read-Only Cloud Boundary:** The Vercel frontend and Render API never invoke Docker or SSH into routers. Only the hardened [netscope-telemetry.service](deploy/systemd/netscope-telemetry.service) on the lab VM reads router state and uploads bounded snapshots.
+  subgraph CLOUD["Cloud Control Plane"]
+    API["Flask API on Render<br/>Diagnosis · Impact · Incidents"]
+    FB[("Firebase Auth &<br/>Firestore")]
+    API <--> FB
+  end
+
+  subgraph UI["Vercel React 19 Console"]
+    LIVE["/dashboard/live<br/>(5s Auto-Poll)"]
+    DEMO["/demo<br/>(5-Tab Walkthrough)"]
+    INV["/dashboard/investigate<br/>(Evidence & Coverage)"]
+  end
+
+  U -->|"HTTPS POST<br/>/api/telemetry/ingest"| API
+  API -->|"HTTPS GET<br/>/api/live/snapshot"| LIVE
+  FB -->|"Auth + Saved Reports"| UI
+```
 
 ---
 
 ## 2. Key Features
 
-### Interactive Demo Lab (`/demo`)
-Organized into a **5-tab focused workspace** with a pinned scenario switcher (`Healthy`, `Link failure`, `BGP mismatch`, `Multiple faults`) and an `All sections` toggle:
-- **Overview & Topology:** Live device/health KPIs, interactive 5-router SVG map, link/router inspector, and router inventory.
-- **Diagnostics & Impact:** Directly observed symptoms separated from ranked root-cause hypotheses and graph-theoretic blast-radius impact (`app/diagnosis/impact_analysis.py`).
-- **Evidence & Incidents:** Chronological evidence timeline and incident lifecycle records.
-- **Manual vs NETSCOPE:** Interactive 4-stage side-by-side comparison showing replaced CLI commands, triage traps, and time-to-diagnosis gains (`frontend/src/components/ManualVsNetscope.jsx`).
-- **Benchmark Evaluation:** Held-out Top-1, Top-3, and Abstention accuracy metrics generated from `tools/evaluate_runs.py` (`frontend/public/demo/benchmark_results.json`).
-
-### Live Monitoring Control Room (`/dashboard/live`)
-- **5-Second End-to-End Pipeline:** Parallel `ThreadPoolExecutor` router/probe collection (`app/collector/telemetry.py`, `app/collector/measurements.py`), 5s uploader cycle (`app/collector/upload.py`), and 5s UI auto-check polling.
-- **Link Performance Over Time:** Auto-generated plain-English insight banner, clickable link filter pills, `Per-link (5)` vs `Directional (10)` chart toggle, and RTT/packet-loss trends (`frontend/src/utils/telemetryTrends.js`).
-- **Link Reachability Matrix:** Clean 5-row adjacency matrix displaying bidirectional reply counts, packet loss, and un-truncated RTT values.
-- **Incident History:** Structured `ACTIVE` / `RESOLVED` cards with severity, duration span, status filters, and expand/collapse toggle.
-
-### Guided Fault Investigation (`/dashboard/investigate`)
-- Supports both **Simulated lab** scenarios and **Live telemetry** (`?source=live`).
-- **Contradictory Evidence Analysis:** Automatically flags cross-layer contradictions (e.g., physical link reachable with 0% loss while BGP fails) and directional probe asymmetry.
-- **Missing Evidence & Coverage:** Tracks router collection completeness, probed links, parsed syslog events, and explicit coverage gaps (`frontend/src/services/faultInvestigation.js`).
-- **Save & Export (`/dashboard/investigations`):** Persist investigations to Firestore, add operator notes, filter/search history, and export structured reports.
-
-### Account & Preferences (`/dashboard/settings`)
-- Profile management, email verification, password change/reset, and guarded account deletion (`frontend/src/pages/AccountSettings.jsx`).
-- Saved **Live Monitoring preferences** (`localStorage`: default polling interval and chart granularity) and an inline **Live API health check** (`/api/health`).
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🧪 5-Tab Interactive Demo (<code>/demo</code>)</h3>
+      <ul>
+        <li><b>Overview &amp; Topology:</b> Interactive 5-router SVG map, live link/router inspector, and device inventory.</li>
+        <li><b>Diagnostics &amp; Impact:</b> Separates raw symptoms from ranked hypotheses + BFS blast-radius impact.</li>
+        <li><b>Evidence &amp; Incidents:</b> Chronological evidence timeline and incident lifecycle ledger.</li>
+        <li><b>Manual vs NETSCOPE:</b> 4-stage side-by-side comparison showing replaced CLI commands and 96×–250× speedup.</li>
+        <li><b>Benchmark Evaluation:</b> Held-out Top-1, Top-3, and Abstention metrics from <code>tools/evaluate_runs.py</code>.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>📡 Live Control Room (<code>/dashboard/live</code>)</h3>
+      <ul>
+        <li><b>~5s End-to-End Updates:</b> Parallel collector + 5s uploader + 5s UI auto-check polling.</li>
+        <li><b>Insightful Trend Charts:</b> Auto-generated plain-English insight banner, clickable link pills, and <code>Per-link (5)</code> vs <code>Directional (10)</code> toggle.</li>
+        <li><b>Link Reachability Matrix:</b> Clean 5-row adjacency table with bidirectional reply rates, loss %, and un-truncated RTTs.</li>
+        <li><b>Incident History:</b> Structured <code>ACTIVE</code> / <code>RESOLVED</code> cards with severity, duration pills, and expand/collapse toggle.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🔍 Guided Investigation (<code>/dashboard/investigate</code>)</h3>
+      <ul>
+        <li>Works on both <b>Simulated</b> fixtures and <b>Live</b> stored snapshots.</li>
+        <li><b>Contradictory Evidence Analysis:</b> Flags cross-layer splits (e.g., 0% probe loss while BGP fails) and directional asymmetry.</li>
+        <li><b>Missing Evidence &amp; Coverage:</b> Tracks router collection, probed links, syslog events, and explicit coverage gaps.</li>
+        <li><b>Save &amp; Export:</b> Persist reports to Firestore, attach operator notes, and export clean summaries.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>⚙️ Account &amp; Preferences (<code>/dashboard/settings</code>)</h3>
+      <ul>
+        <li>Account overview strip (verification badge, provider, saved report count, last sign-in).</li>
+        <li>Profile editing, email verification, password management, and guarded account deletion.</li>
+        <li><b>Live Monitoring Preferences:</b> Custom default polling interval and chart granularity saved locally.</li>
+        <li><b>Inline API Health Check:</b> One-click <code>/api/health</code> latency check against Render.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
 ---
 
 ## 3. Network Topology (`PS-035`)
 
-```text
-         10.0.12.0/30                    10.0.24.0/30
-  ( R1 )==============( R2 )====================================\\
-    ||                                                           \\
-    || 10.0.13.0/30                                              ( R4 )===========( R5 )
-    ||                                                           //  10.0.45.0/30
-  ( R3 )========================================================//
-                         10.0.34.0/30
+```mermaid
+flowchart LR
+  R1(("R1<br/>AS 65001<br/>192.168.1.1/32")) ---|"10.0.12.0/30<br/>eth1 ↔ eth1"| R2(("R2<br/>AS 65002<br/>192.168.2.1/32"))
+  R1 ---|"10.0.13.0/30<br/>eth2 ↔ eth1"| R3(("R3<br/>AS 65003<br/>192.168.3.1/32"))
+  R2 ---|"10.0.24.0/30<br/>eth2 ↔ eth1"| R4(("R4<br/>AS 65004<br/>192.168.4.1/32"))
+  R3 ---|"10.0.34.0/30<br/>eth2 ↔ eth2"| R4
+  R4 ---|"10.0.45.0/30<br/>eth3 ↔ eth1"| R5(("R5<br/>AS 65005<br/>192.168.5.1/32"))
 ```
 
-| Link ID | Subnet | Endpoint A | Endpoint B |
-| :--- | :--- | :--- | :--- |
-| `R1-R2` | `10.0.12.0/30` | `r1:eth1` (`10.0.12.1`) | `r2:eth1` (`10.0.12.2`) |
-| `R1-R3` | `10.0.13.0/30` | `r1:eth2` (`10.0.13.1`) | `r3:eth1` (`10.0.13.2`) |
-| `R2-R4` | `10.0.24.0/30` | `r2:eth2` (`10.0.24.1`) | `r4:eth1` (`10.0.24.2`) |
-| `R3-R4` | `10.0.34.0/30` | `r3:eth2` (`10.0.34.1`) | `r4:eth2` (`10.0.34.2`) |
-| `R4-R5` | `10.0.45.0/30` | `r4:eth3` (`10.0.45.1`) | `r5:eth1` (`10.0.45.2`) |
+### Diagnostic Correlation Pipeline
+
+```mermaid
+flowchart LR
+  A["1. Collect<br/>BGP · Links · Probes · Logs"] --> B["2. Detect<br/>Interface & Session Anomalies"]
+  B --> C["3. Correlate<br/>Rank Candidate Root Links"]
+  C --> D["4. Assess Impact<br/>BFS Partition & Redundancy"]
+  D --> E["5. Track Incidents<br/>ACTIVE ⇄ RESOLVED"]
+```
 
 ---
 
@@ -134,7 +162,8 @@ Organized into a **5-tab focused workspace** with a pinned scenario switcher (`H
    VITE_FIREBASE_MESSAGING_SENDER_ID=...
    VITE_FIREBASE_APP_ID=...
    ```
-   Using `VITE_LIVE_API_BASE_URL=/api` routes local `/api/*` calls through Vite's proxy (`frontend/vite.config.js`) to Render without CORS errors, or to `http://127.0.0.1:5000` if running Flask locally.
+   > [!TIP]
+   > Setting `VITE_LIVE_API_BASE_URL=/api` routes local `/api/*` requests through Vite's proxy ([vite.config.js](frontend/vite.config.js)) to Render with zero CORS issues (or set `VITE_API_PROXY_TARGET=http://127.0.0.1:5000` for a local Flask backend).
 3. Start the dev server:
    ```bash
    npm run dev -- --port 5173
@@ -153,46 +182,50 @@ flask --app app.api.main run --port 5000
 
 On the Ubuntu lab VM (with Docker and Containerlab installed):
 
-1. **Deploy the 5-router lab:**
-   ```bash
-   sudo containerlab deploy -t lab/ps035.clab.yml --reconfigure
-   ```
-2. **Verify containers & telemetry uploader:**
-   ```bash
-   sudo python3 -m app.collector.fault_lab check
-   sudo systemctl status netscope-telemetry.service
-   ```
-3. **Inject or restore any of the 16 guarded fault scenarios across all 5 links:**
-   ```bash
-   # List all 16 scenarios (interface_down, bgp_peer_shutdown, delay_and_loss, prefix_withdrawal)
-   sudo python3 -m app.collector.fault_lab list
+```bash
+# 1. Deploy the 5-router Containerlab topology
+sudo containerlab deploy -t lab/ps035.clab.yml --reconfigure
 
-   # Apply & restore example (R1-R2 link down)
-   sudo python3 -m app.collector.fault_lab apply link_r1_r2_down --confirm-lab ps035
-   sudo python3 -m app.collector.fault_lab restore link_r1_r2_down --confirm-lab ps035
-   ```
-   Changes appear on `/dashboard/live` within ~5–10 seconds when the uploader service is running.
+# 2. Verify all 5 containers and the telemetry uploader service
+sudo python3 -m app.collector.fault_lab check
+sudo systemctl status netscope-telemetry.service
+
+# 3. Inject & restore a fault (updates /dashboard/live in ~5–10s)
+sudo python3 -m app.collector.fault_lab apply link_r1_r2_down --confirm-lab ps035
+sudo python3 -m app.collector.fault_lab restore link_r1_r2_down --confirm-lab ps035
+```
+
+<details>
+<summary><b>📋 View all 16 guarded fault scenarios across R1–R5</b></summary>
+
+| Link | Physical Link Down | BGP Peer Shutdown | 200ms Delay + 20% Loss | Prefix Withdrawal |
+| :--- | :--- | :--- | :--- | :--- |
+| **R1–R2** | `link_r1_r2_down` | `bgp_r1_r2_shutdown` | `degraded_r1_r2` | — |
+| **R1–R3** | `link_r1_r3_down` | `bgp_r1_r3_shutdown` | `degraded_r1_r3` | — |
+| **R2–R4** | `link_r2_r4_down` | `bgp_r2_r4_shutdown` | `degraded_r2_r4` | — |
+| **R3–R4** | `link_r3_r4_down` | `bgp_r3_r4_shutdown` | `degraded_r3_r4` | — |
+| **R4–R5** | `link_r4_r5_down` | `bgp_r4_r5_shutdown` | `degraded_r4_r5` | `route_r5_withdrawal` |
+
+Run `sudo python3 -m app.collector.fault_lab list` on the lab VM to inspect all scenarios.
+
+</details>
 
 ---
 
 ## 7. Testing & Verification
 
-### Backend & Collector Tests (Python — 41 tests)
-```bash
-python3 -m unittest discover -s tests -q
-```
-
-### Frontend Tests, Lint & Build (Node/Vite — 69 tests)
-```bash
-cd frontend
-npm test
-npm run lint
-npm run build
-```
+| Suite | Command | Coverage |
+| :--- | :--- | :--- |
+| **Backend & Collector** | `python3 -m unittest discover -s tests -q` | **41 tests** (diagnosis, collector, ingest, history, benchmark) |
+| **Frontend Unit Tests** | `cd frontend && npm test` | **69 tests** (demo scenarios, trends, investigation, export, auth) |
+| **Frontend Lint & Build** | `cd frontend && npm run lint && npm run build` | ESLint + Vite production bundle |
 
 ---
 
 ## 8. Backend API Reference
+
+<details>
+<summary><b>🔌 Expand REST API Endpoints (Flask / Render)</b></summary>
 
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
@@ -203,6 +236,8 @@ npm run build
 | `GET` | `/api/diagnosis` | Diagnostic engine output for latest local snapshot. |
 | `GET` | `/api/incidents` | Stored incident history records. |
 | `POST` | `/api/refresh` | Optional admin-gated local collection trigger (disabled by default). |
+
+</details>
 
 ---
 
