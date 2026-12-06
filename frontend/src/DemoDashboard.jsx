@@ -29,6 +29,7 @@ import "./App.css";
 import "./styles/DemoEnhancements.css";
 import SaveInvestigation from "./components/SaveInvestigation";
 import LoadingExperience from "./components/LoadingExperience";
+import ManualVsNetscope from "./components/ManualVsNetscope";
 
 const SCENARIOS = [
   {
@@ -224,6 +225,7 @@ function App() {
             ["topology", GitBranch, "Topology"],
             ["diagnostics", ShieldAlert, "Diagnostics"],
             ["evidence", Database, "Evidence"],
+            ["comparison", Zap, "Manual vs NETSCOPE"],
             ["incident-history", Clock3, "Incidents"],
           ].map(([id, Icon, label]) => (
             <a
@@ -985,10 +987,23 @@ function App() {
           </div>
         </section>
 
+        <section id="comparison" className="section-block">
+          <div className="section-heading">
+            <div>
+              <div style={labelStyle}>06 / COMPARE</div>
+              <h3 style={{ marginTop: 8 }}>Manual CLI vs NETSCOPE.</h3>
+              <p>See how parallel telemetry and evidence correlation replace slow, error-prone manual router checks for this scenario.</p>
+            </div>
+            <span className="pill">{pretty(scenarioId)}</span>
+          </div>
+
+          <ManualVsNetscope scenarioId={scenarioId} snapshot={data} />
+        </section>
+
         <section id="incident-history" className="section-block">
           <div className="section-heading">
             <div>
-              <div style={labelStyle}>06 / TRACK</div>
+              <div style={labelStyle}>07 / TRACK</div>
               <h3 style={{ marginTop: 8 }}>Incident records.</h3>
               <p>An incident groups related findings into one trackable event. It records what was affected and when it was detected.</p>
             </div>
