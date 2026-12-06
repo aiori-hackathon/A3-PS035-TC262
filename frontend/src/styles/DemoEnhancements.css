@@ -113,3 +113,51 @@
 @media(max-width:850px) { .demo-page .lower-grid { grid-template-columns:1fr; }.demo-page .topology-map-stamp { top:10px; left:10px; }.demo-page .topology-map-stamp > span,.demo-page .topology-map-stamp > b { padding:6px 8px; font-size:8px; } }
 @media(max-width:600px) { .demo-page .topology-map-stamp > b { display:none; }.demo-page .topology-canvas { min-height:310px; }.demo-page .node-circle { width:58px; height:58px; border-radius:18px; }.demo-page .router-node strong { font-size:12px; }.demo-page .router-node > span { font-size:9px; }.demo-page .link-chip { grid-template-columns:12px 68px minmax(0,1fr); }.demo-page .link-chip .state-label { grid-column:2 / -1; }.demo-page .demo-panel-explainer { padding:12px 15px; }.demo-page .demo-panel-topline { padding-inline:15px; }.demo-page .demo-evidence-event { padding:15px; }.demo-page .demo-evidence-event:not(:last-child)::before { left:34px; }.demo-page .demo-evidence-key { padding-inline:15px; } }
 @media(prefers-reduced-motion:reduce) { .demo-page .topology-flow,.demo-page .node-circle.healthy::after,.demo-page .node-dot,.demo-page .topology-link-break,.demo-page .topology-map-stamp i { animation:none!important; } }
+
+/* Manual vs NETSCOPE comparison view */
+.demo-page .mvn-wrapper { display:flex; flex-direction:column; gap:16px; }
+.demo-page .mvn-kpi-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.demo-page .mvn-kpi-card { display:flex; flex-direction:column; gap:8px; padding:18px 20px; border:1px solid #e3dfd5; border-radius:16px; background:#fffdf9; }
+.demo-page .mvn-kpi-card.is-manual { border-left:4px solid #da6551; }
+.demo-page .mvn-kpi-card.is-netscope { border-left:4px solid #578866; }
+.demo-page .mvn-kpi-card.is-gain { border-left:4px solid #ea7850; background:#fbf7ee; }
+.demo-page .mvn-kpi-label { display:inline-flex; align-items:center; gap:6px; font-size:10px; font-weight:800; letter-spacing:1.1px; color:#64675e; }
+.demo-page .mvn-kpi-card strong { font:750 28px/1.1 "Space Grotesk",sans-serif; color:#292924; letter-spacing:-.8px; }
+.demo-page .mvn-kpi-card small { font-size:12px; color:#5e6258; }
+
+.demo-page .mvn-trap-banner { display:flex; align-items:flex-start; gap:10px; padding:13px 16px; border:1px solid #eadcc6; border-radius:12px; background:#fbf6ea; color:#7c4e24; font-size:12px; line-height:1.55; }
+.demo-page .mvn-trap-banner svg { flex:0 0 auto; margin-top:2px; color:#c78c3b; }
+.demo-page .mvn-trap-banner strong { color:#4a331d; }
+
+.demo-page .mvn-stage-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.demo-page .mvn-stage-pill { border:1px solid #ded9ce; border-radius:999px; background:#fffdf9; color:#4f5349; padding:8px 14px; font-size:12px; font-weight:650; transition:all .15s ease; }
+.demo-page .mvn-stage-pill:hover { background:#f3efe6; border-color:#cbbca7; }
+.demo-page .mvn-stage-pill.is-active { background:#292924; color:#fff7eb; border-color:#292924; }
+.demo-page .mvn-next-btn { margin-left:auto; display:inline-flex; align-items:center; gap:6px; border:1px solid #d6d2c8; border-radius:999px; background:#fffdf9; color:#803b28; padding:8px 14px; font-size:12px; font-weight:750; }
+.demo-page .mvn-next-btn:hover { background:#f5e1d6; border-color:#d59b87; }
+
+.demo-page .mvn-compare-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.demo-page .mvn-side-card { display:flex; flex-direction:column; gap:14px; padding:22px; border-radius:18px; border:1px solid #e3dfd5; }
+.demo-page .mvn-side-card.is-manual-panel { background:#242a24; border-color:#3a423a; color:#eceee4; }
+.demo-page .mvn-side-card.is-netscope-panel { background:#fffdf9; border-color:#d8e4d8; color:#292924; }
+.demo-page .mvn-side-card header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.demo-page .mvn-side-card header h3 { margin:6px 0 0; font:700 17px/1.25 "Space Grotesk",sans-serif; }
+.demo-page .mvn-badge { display:inline-block; padding:4px 8px; border-radius:6px; font-size:9px; font-weight:800; letter-spacing:1.1px; }
+.demo-page .mvn-badge.is-warn { background:#4b332d; color:#f4a288; }
+.demo-page .mvn-badge.is-ok { background:#e6f0e6; color:#3d6b4b; }
+.demo-page .mvn-stage-copy { margin:0; font-size:13px; line-height:1.65; }
+.demo-page .mvn-side-card.is-manual-panel .mvn-stage-copy { color:#d5d9ce; }
+.demo-page .mvn-side-card.is-netscope-panel .mvn-stage-copy { color:#4a4e45; }
+
+.demo-page .mvn-cli-toggle button { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; border:1px solid #485247; background:#1c211c; color:#d7ddd0; font-size:11px; font-weight:650; }
+.demo-page .mvn-cli-toggle button:hover { border-color:#728070; color:#fff; }
+.demo-page .mvn-terminal { display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:12px; background:#171c17; border:1px solid #333c33; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; }
+.demo-page .mvn-terminal-row { display:flex; flex-direction:column; gap:2px; }
+.demo-page .mvn-terminal-row code { color:#f2b591; overflow-wrap:anywhere; }
+.demo-page .mvn-terminal-row span { color:#8d9689; font-size:11px; }
+
+.demo-page .mvn-checklist { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.demo-page .mvn-checklist li { display:flex; align-items:flex-start; gap:10px; padding:11px 12px; border-radius:11px; background:#f7f9f5; border:1px solid #e4ece2; font-size:12px; line-height:1.55; color:#3f453c; }
+.demo-page .mvn-checklist li svg { flex:0 0 auto; margin-top:2px; color:#578866; }
+
+@media(max-width:900px) { .demo-page .mvn-kpi-strip,.demo-page .mvn-compare-grid { grid-template-columns:1fr; } .demo-page .mvn-next-btn { margin-left:0; } }
