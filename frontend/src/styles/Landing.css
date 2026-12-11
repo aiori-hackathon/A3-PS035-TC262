@@ -1198,6 +1198,118 @@
   .landing-scenario-panel { padding: 15px; }
 }
 
+/* Isometric 3D Topology Map */
+.iso-svg {
+  max-height: 340px;
+}
+
+.iso-cable-shadow {
+  stroke: #141712;
+  stroke-opacity: 0.45;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.iso-cable {
+  fill: none;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease;
+}
+
+.iso-cable.intact {
+  stroke: #5f966e;
+}
+
+.iso-cable.failed {
+  stroke: #ee795c;
+}
+
+.iso-cable-cap {
+  fill: #ffd0b4;
+  stroke: #c44a31;
+  stroke-width: 2;
+}
+
+.iso-cable-pulse {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 3.5;
+  pointer-events: none;
+}
+
+.iso-cable-pulse.is-healthy {
+  stroke: #b9f0bd;
+  stroke-dasharray: 4 20;
+  animation: landing-dash 1.35s linear infinite;
+  filter: drop-shadow(0 0 4px #9fe4a888);
+}
+
+.iso-cable-pulse.is-bgp {
+  stroke: #e7c46b;
+  stroke-dasharray: 5 10;
+  animation: landing-dash 2.4s linear infinite;
+}
+
+.iso-port-led.is-up {
+  fill: #84ea9a;
+  filter: drop-shadow(0 0 3px #84ea9a99);
+}
+
+.iso-port-led.is-down {
+  fill: #ee795c;
+  filter: drop-shadow(0 0 3px #ee795caa);
+}
+
+.iso-router-label {
+  fill: #ffffff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.4px;
+  pointer-events: none;
+}
+
+.iso-badge rect {
+  stroke-width: 1.5;
+}
+
+.iso-badge text {
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.2px;
+}
+
+.iso-badge.is-down rect {
+  fill: #4f261e;
+  stroke: #ee795c;
+}
+
+.iso-badge.is-down text {
+  fill: #ffe6dc;
+}
+
+.iso-badge.is-bgp rect {
+  fill: #4a3a18;
+  stroke: #eab85a;
+}
+
+.iso-badge.is-bgp text {
+  fill: #fff1cc;
+}
+
+@media (max-width: 600px) {
+  .iso-network {
+    padding: 12px;
+  }
+  .iso-router-label {
+    font-size: 14px;
+  }
+  .iso-badge text {
+    font-size: 11.5px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .landing-page *,
   .landing-page *::before,
@@ -1205,5 +1317,9 @@
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+  .iso-cable-pulse.is-healthy {
+    opacity: 0.35;
+    stroke-dasharray: none;
   }
 }

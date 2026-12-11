@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import IntelligenceCore from "../components/IntelligenceCore";
+import IsometricNetworkPreview from "../components/IsometricNetworkPreview";
 import "../styles/Landing.css";
 
 const SCENARIOS = [
@@ -50,152 +51,6 @@ const SCENARIOS = [
     color: "amber",
   },
 ];
-
-const NODES = {
-  R1: [65, 60],
-  R2: [245, 60],
-  R3: [65, 245],
-  R4: [425, 150],
-  R5: [425, 245],
-};
-
-const LINKS = [
-  ["R1", "R2"],
-  ["R1", "R3"],
-  ["R2", "R4"],
-  ["R3", "R4"],
-  ["R4", "R5"],
-];
-
-function getLinkState(a, b, scenario) {
-  const isR2R4 = (a === "R2" && b === "R4") || (a === "R4" && b === "R2");
-
-  if (!isR2R4) return "healthy";
-
-  if (scenario === "link") return "failed";
-  if (scenario === "bgp") return "degraded";
-
-  return "healthy";
-}
-
-function NetworkPreview({ scenario }) {
-  const affected = scenario !== "healthy";
-
-  return (
-    <div className="landing-network" data-scenario={scenario}>
-      <div className="landing-network-top">
-        <div className="landing-live-indicator">
-          <span className="landing-pulse" />
-          INTERACTIVE NETWORK PREVIEW
-        </div>
-
-        <span className="landing-network-count">05 NODES / 05 LINKS</span>
-      </div>
-
-      <svg
-        viewBox="0 0 490 315"
-        className="landing-network-svg"
-        role="img"
-        aria-label={`Simulated five-router network: ${scenario}`}
-      >
-        {LINKS.map(([a, b]) => {
-          const state = getLinkState(a, b, scenario);
-          const [x1, y1] = NODES[a];
-          const [x2, y2] = NODES[b];
-
-          return (
-            <g key={`${a}-${b}`}>
-              <line
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                className={`landing-net-line ${state}`}
-              />
-
-              <line
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                className={`landing-net-flow ${state}`}
-                aria-hidden="true"
-              />
-
-              {state === "failed" && (
-                <g className="landing-fault-marker">
-                  <circle cx={(x1 + x2) / 2} cy={(y1 + y2) / 2} r="12" />
-                  <path d={`M${(x1 + x2) / 2 - 4} ${(y1 + y2) / 2 - 4}l8 8m0-8-8 8`} />
-                </g>
-              )}
-            </g>
-          );
-        })}
-
-        {Object.entries(NODES).map(([name, [x, y]]) => {
-          const isAffected = affected && (name === "R2" || name === "R4");
-
-          return (
-            <g
-              key={name}
-              className={`landing-net-node ${isAffected ? "affected" : ""}`}
-              transform={`translate(${x}, ${y})`}
-            >
-              <circle
-                r="29"
-                fill={isAffected ? "#6b4b39" : "#3d5847"}
-                stroke={isAffected ? "#f0a17b" : "#a5c9ab"}
-                strokeWidth="2"
-              />
-
-              <circle
-                r="34"
-                stroke={isAffected ? "#ee795c" : "#a5c9ab"}
-                strokeOpacity=".15"
-                strokeWidth="5"
-                fill="none"
-              />
-
-              <text
-                textAnchor="middle"
-                dominantBaseline="middle"
-                fill="#fff"
-                fontSize="15"
-                fontWeight="700"
-              >
-                {name}
-              </text>
-
-              <circle
-                cx="23"
-                cy="-23"
-                r="5"
-                fill={isAffected ? "#efa078" : "#b4dfbb"}
-              />
-            </g>
-          );
-        })}
-      </svg>
-
-      <div className="landing-network-bottom">
-        <span>
-          <span className="landing-legend-dot green" />
-          Operational
-        </span>
-
-        <span>
-          <span className="landing-legend-dot red" />
-          Physical fault
-        </span>
-
-        <span>
-          <span className="landing-legend-dot amber" />
-          Routing issue
-        </span>
-      </div>
-    </div>
-  );
-}
 
 function LiveMonitoringPreview() {
   return (
@@ -396,7 +251,7 @@ export default function Landing() {
             <div className="landing-scenario-panel">
               <div className="landing-panel-eyebrow">SELECT A SCENARIO</div>
 
-              <div className="landing-scenario-list">
+              <div className="landing-scenario-list" role="group" aria-label="Select a network scenario">
                 {SCENARIOS.map((scenario, index) => (
                   <button
                     type="button"
@@ -405,6 +260,19 @@ export default function Landing() {
                       scenarioId === scenario.id ? "active" : ""
                     }`}
                     onClick={() => setScenarioId(scenario.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+                        event.preventDefault();
+                        const next = SCENARIOS[(index + 1) % SCENARIOS.length];
+                        setScenarioId(next.id);
+                        event.currentTarget.parentElement?.children[(index + 1) % SCENARIOS.length]?.focus();
+                      } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+                        event.preventDefault();
+                        const prevIndex = (index - 1 + SCENARIOS.length) % SCENARIOS.length;
+                        setScenarioId(SCENARIOS[prevIndex].id);
+                        event.currentTarget.parentElement?.children[prevIndex]?.focus();
+                      }
+                    }}
                     aria-pressed={scenarioId === scenario.id}
                   >
                     <span className="landing-scenario-number">
@@ -430,10 +298,10 @@ export default function Landing() {
             <div className="landing-experience-display">
               <div className="landing-display-header">
                 <span>NETSCOPE / NETWORK PREVIEW</span>
-                <span className="landing-display-live">SIMULATED</span>
+                <span className="landing-display-live">SIMULATED PREVIEW</span>
               </div>
 
-              <NetworkPreview scenario={scenarioId} />
+              <IsometricNetworkPreview scenario={scenarioId} />
 
               <div className="landing-experience-results" key={scenarioId} aria-live="polite">
                 <div>
