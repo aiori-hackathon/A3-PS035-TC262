@@ -25,6 +25,13 @@ import {
 import { Link, useLocation, useNavigate } from "react-router";
 import { useDemoScenario } from "./hooks/useDemoScenario";
 import { findingCategory, investigationContext } from "./services/demoScenarios";
+import {
+  clearInspectionOnScenarioChange,
+  closeInspectionState,
+  isInspectionVisible,
+  openInspectionState,
+  routerStatusLabel,
+} from "./utils/demoNavigation";
 import "./App.css";
 import "./styles/DemoEnhancements.css";
 import SaveInvestigation from "./components/SaveInvestigation";
@@ -124,21 +131,23 @@ function App() {
     const requested = new URLSearchParams(location.search).get("scenario");
     return SCENARIOS.some((scenario) => scenario.id === requested) ? requested : "healthy";
   });
-  const [selectedLink, setSelectedLink] = useState(null);
-  const [view, setView] = useState(() => {
+  const [navState, setNavState] = useState(() => {
     const hash = location.hash.replace("#", "");
-    if (["overview", "diagnostics", "evidence", "comparison", "benchmark"].includes(hash)) return hash;
-    if (hash === "topology" || hash === "investigation") return "overview";
-    if (hash === "incident-history") return "evidence";
-    return "overview";
+    const initialView = ["overview", "diagnostics", "evidence", "comparison", "benchmark"].includes(hash)
+      ? hash
+      : hash === "incident-history"
+        ? "evidence"
+        : "overview";
+    return { view: initialView, returnView: initialView, selectedLink: null, selectedRouter: null };
   });
+  const { view, selectedLink, selectedRouter } = navState;
   const [showAllSections, setShowAllSections] = useState(false);
   const [reload, setReload] = useState(0);
 
   const { data, loading, error } = useDemoScenario(scenarioId, reload);
-  const [selectedRouter, setSelectedRouter] = useState(null);
   const inspection = useRef(null);
   const topologyHeading = useRef(null);
+  const returnFocusRef = useRef(null);
   const [inspectionRequest, setInspectionRequest] = useState(0);
   useEffect(() => {
     if (!selectedLink && !selectedRouter) return;
@@ -184,7 +193,20 @@ function App() {
   const highlightedEvidence = new Set(selectedEvidence.map(item => item.id));
   const displayLinks = links.map(link => ({ ...LINKS.find(item => item.id === link.id), ...link }));
 
-  function clearSelection() { setSelectedLink(null); setSelectedRouter(null); }
+  function clearSelection() {
+    setNavState((prev) => clearInspectionOnScenarioChange(prev));
+  }
+  function closeInspection() {
+    setNavState((prev) => closeInspectionState(prev));
+    const restoreTarget = returnFocusRef.current;
+    requestAnimationFrame(() => {
+      if (restoreTarget && document.contains(restoreTarget)) {
+        restoreTarget.focus();
+      } else {
+        topologyHeading.current?.focus();
+      }
+    });
+  }
   function changeScenario(id) {
     setScenarioId(id);
     const query = new URLSearchParams(location.search);
@@ -195,18 +217,26 @@ function App() {
     clearSelection();
   }
   function selectTab(id) {
-    setView(id);
+    setNavState((prev) => ({ ...prev, view: id, returnView: id }));
     setShowAllSections(false);
     navigate({ pathname: location.pathname, search: location.search, hash: `#${id}` }, { replace: true });
   }
   const showTab = (id) => showAllSections || view === id;
   function reloadScenario() { clearSelection(); setReload(n => n + 1); }
   function resetScenario() { changeScenario("healthy"); setReload(n => n + 1); }
-  function openLink(id) {
-    setSelectedRouter(null); setSelectedLink(id); setView("investigation"); setInspectionRequest(value => value + 1);
+  function openLink(id, triggerElement = null) {
+    if (view !== "investigation") {
+      returnFocusRef.current = triggerElement || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    }
+    setNavState((prev) => openInspectionState(prev, { kind: "link", id }));
+    setInspectionRequest((value) => value + 1);
   }
-  function openRouter(name) {
-    setSelectedLink(null); setSelectedRouter(name); setView("investigation"); setInspectionRequest(value => value + 1);
+  function openRouter(name, triggerElement = null) {
+    if (view !== "investigation") {
+      returnFocusRef.current = triggerElement || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    }
+    setNavState((prev) => openInspectionState(prev, { kind: "router", id: name }));
+    setInspectionRequest((value) => value + 1);
   }
 
   const labelStyle = {
@@ -407,7 +437,7 @@ function App() {
         >
           <div className="section-heading">
             <div>
-              <div style={labelStyle}>01 / EXPERIMENT</div>
+              <div style={labelStyle}>SCENARIO / EXPERIMENT</div>
               <h3 style={{ marginTop: 8 }}>Choose your scenario</h3>
               <p>Each experiment tells a different network failure story.</p>
             </div>
@@ -580,9 +610,9 @@ function App() {
           />
           <Metric
             icon={CheckCircle2}
-            title="HEALTHY ROUTERS"
+            title="ROUTERS WITHOUT FINDINGS"
             value={healthyCount}
-            detail="No reported fault"
+            detail="No reported fault in snapshot"
             accent="green"
           />
           <Metric
@@ -606,7 +636,7 @@ function App() {
         <section id="topology" className="section-block">
           <div className="section-heading">
             <div>
-              <div style={labelStyle}>02 / EXPLORE</div>
+              <div style={labelStyle}>TOPOLOGY / EXPLORE</div>
               <h3 ref={topologyHeading} tabIndex={-1} style={{ marginTop: 8 }}>The network, visualized.</h3>
               <p>Select a router or connection to inspect recorded observations. Keyboard access is available on the map and link list.</p>
             </div>
@@ -678,7 +708,7 @@ function App() {
                     key={name}
                     className="router-node"
                     onClick={() => openRouter(name)}
-                    aria-label={`Inspect router ${name}: ${pretty(status)}`}
+                    aria-label={`Inspect router ${name}: ${routerStatusLabel(status)}`}
                     aria-pressed={selectedRouter === name}
                     style={{
                       left: `${(p.x / 700) * 100}%`,
@@ -753,18 +783,21 @@ function App() {
             </p>
           </div>
         </section>
+        </>
+        )}
 
-        {(selectedLink || selectedRouter) && (
+        {isInspectionVisible({ view, showAllSections, selectedLink, selectedRouter }) && (
           <section id="investigation" className="section-block demo-inspection" ref={inspection} tabIndex={-1} aria-label={`Investigation: ${selectedLink || selectedRouter}`}>
             <div className="section-heading">
               <div>
-                <div style={labelStyle}>03 / INVESTIGATE</div>
+                <div style={labelStyle}>INSPECTION / CONTEXT</div>
                 <h3 style={{ marginTop: 8 }}>Investigation: {selectedLink || selectedRouter}</h3>
                 <p>Context and evidence for this selection. Hypotheses are not confirmed faults.</p>
               </div>
               <button
+                type="button"
                 className="refresh-button"
-                onClick={() => { clearSelection(); topologyHeading.current?.focus(); }}
+                onClick={closeInspection}
               >
                 <X size={15} /> Close
               </button>
@@ -789,7 +822,7 @@ function App() {
                         : "low"
                   }`}
                 >
-                  {pretty(selectedLink ? linkStatus(selectedLink) : routerStatus(selectedRouter))}
+                  {selectedLink ? pretty(linkStatus(selectedLink)) : routerStatusLabel(routerStatus(selectedRouter))}
                 </span>
                 <span className="pill">
                   {selectedEvidence.length} Evidence records
@@ -869,14 +902,12 @@ function App() {
             </div>
           </section>
         )}
-        </>
-        )}
 
         {showTab("diagnostics") && (
         <section id="diagnostics" className="section-block">
           <div className="section-heading">
             <div>
-              <div style={labelStyle}>04 / UNDERSTAND</div>
+              <div style={labelStyle}>DIAGNOSTICS / SIGNALS</div>
               <h3 style={{ marginTop: 8 }}>What the signals mean.</h3>
               <p>Separate directly observed symptoms from the leading explanation they may support.</p>
             </div>
@@ -975,7 +1006,7 @@ function App() {
         <section id="evidence" className="section-block">
           <div className="section-heading">
             <div>
-              <div style={labelStyle}>05 / TRACE</div>
+              <div style={labelStyle}>EVIDENCE / TRACE</div>
               <h3 style={{ marginTop: 8 }}>The evidence trail.</h3>
               <p>Follow the timeline from raw router readings to the symptoms they support. Select a router or link to highlight related records.</p>
             </div>
@@ -1022,7 +1053,7 @@ function App() {
         <section id="comparison" className="section-block">
           <div className="section-heading">
             <div>
-              <div style={labelStyle}>06 / COMPARE</div>
+              <div style={labelStyle}>COMPARE / WORKFLOW</div>
               <h3 style={{ marginTop: 8 }}>Manual CLI vs NETSCOPE.</h3>
               <p>See how parallel telemetry and evidence correlation replace slow, error-prone manual router checks for this scenario.</p>
             </div>
@@ -1037,7 +1068,7 @@ function App() {
         <section id="benchmark" className="section-block">
           <div className="section-heading">
             <div>
-              <div style={labelStyle}>07 / EVALUATE</div>
+              <div style={labelStyle}>BENCHMARK / EVALUATION</div>
               <h3 style={{ marginTop: 8 }}>Diagnostic benchmark evaluation.</h3>
               <p>Held-out accuracy and abstention metrics computed from labeled scenarios using the evaluation pipeline.</p>
             </div>
@@ -1052,7 +1083,7 @@ function App() {
         <section id="incident-history" className="section-block">
           <div className="section-heading">
             <div>
-              <div style={labelStyle}>08 / TRACK</div>
+              <div style={labelStyle}>EVIDENCE / INCIDENTS</div>
               <h3 style={{ marginTop: 8 }}>Incident records.</h3>
               <p>An incident groups related findings into one trackable event. It records what was affected and when it was detected.</p>
             </div>
@@ -1102,7 +1133,7 @@ function App() {
         <section className="section-block">
           <div className="section-heading">
             <div>
-              <div style={labelStyle}>07 / ASSESS</div>
+              <div style={labelStyle}>DIAGNOSTICS / IMPACT</div>
               <h3 style={{ marginTop: 8 }}>Network impact.</h3>
               <p>What could this failure mean for connectivity?</p>
             </div>
@@ -1170,7 +1201,7 @@ function App() {
         <section className="section-block router-section">
           <div className="section-heading">
             <div>
-              <div style={labelStyle}>08 / INVENTORY</div>
+              <div style={labelStyle}>INVENTORY / ROUTERS</div>
               <h3 style={{ marginTop: 8 }}>Meet the routers.</h3>
               <p>Five FRRouting nodes in our virtual network.</p>
             </div>
@@ -1200,7 +1231,7 @@ function App() {
                       ) : (
                         <AlertTriangle size={14} />
                       )}
-                      {pretty(state)}
+                      {routerStatusLabel(state)}
                     </span>
                   </div>
                   <h4>{name}</h4>
