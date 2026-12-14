@@ -193,7 +193,7 @@
 .demo-page .bench-active-chip { padding:3px 7px; border-radius:999px; background:#f5e1d6; color:#803b28; font-size:9px; font-weight:800; letter-spacing:.8px; }
 .demo-page .bench-link-code { padding:4px 8px; border-radius:7px; background:#f3efe6; color:#343830; font-weight:700; font-size:12px; }
 .demo-page .bench-rank-list { display:flex; flex-wrap:wrap; gap:6px; }
-.demo-page .bench-rank-chip { padding:4px 8px; border-radius:7px; background:#e8f0e6; color:#335c40; font-size:11px; font-weight:700; }
+.demo-page .bench-rank-chip { padding:4px 8px; border-radius:7px; background:#e8f0e6; color:#335c40; font-size:11px; font-weight:700; white-space:nowrap; }
 .demo-page .bench-counts { font-size:12px; color:#575b52; }
 .demo-page .bench-conf { display:inline-block; padding:4px 9px; border-radius:999px; font-size:11px; font-weight:700; background:#e8f0e6; color:#355d42; }
 .demo-page .bench-pass { display:inline-flex; align-items:center; gap:5px; color:#356945; font-weight:750; font-size:12px; }
