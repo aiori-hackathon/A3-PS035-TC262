@@ -1067,9 +1067,15 @@
   .landing-live-section { grid-template-columns: 1fr; }
 }
 
-/* Mobile */
+@media (max-width: 1000px) {
+  .landing-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 54px;
+  }
+}
 
-@media (max-width: 760px) {
+@media (max-width: 820px) {
   .landing-header {
     padding: 18px 22px;
   }
@@ -1101,6 +1107,11 @@
   .landing-nav.open {
     display: flex;
   }
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
 
   .landing-hero {
     grid-template-columns: 1fr;

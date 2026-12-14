@@ -135,7 +135,19 @@ export default function Landing() {
           </span>
         </Link>
 
+        <button
+          type="button"
+          className="landing-menu-button"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="landing-main-nav"
+        >
+          {menuOpen ? <X size={23} /> : <Menu size={23} />}
+        </button>
+
         <nav
+          id="landing-main-nav"
           className={`landing-nav ${menuOpen ? "open" : ""}`}
           aria-label="Main navigation"
         >
@@ -164,16 +176,6 @@ export default function Landing() {
             <ArrowUpRight size={16} />
           </Link>
         </nav>
-
-        <button
-          type="button"
-          className="landing-menu-button"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? <X size={23} /> : <Menu size={23} />}
-        </button>
       </header>
 
       <main>

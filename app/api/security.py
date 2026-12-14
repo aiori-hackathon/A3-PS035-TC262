@@ -1,11 +1,22 @@
 """Fail-closed API authorization. No browser credentials or trust in CORS."""
 import os
 import hmac
+import re
 from threading import Lock
-from flask import jsonify, request
+from flask import g, jsonify, request
 
 _app = None
 _lock = Lock()
+_RESOLVE_RUN_RE = re.compile(r"^/api/resolve/runs/[A-Za-z0-9_-]+(?:/(decision|assign|intervention|verify))?$")
+
+
+def is_resolve_route(path):
+    return path in (
+        "/api/resolve/fixtures",
+        "/api/resolve/verification-fixtures",
+        "/api/resolve/runs",
+        "/api/resolve/memory",
+    ) or bool(_RESOLVE_RUN_RE.match(path))
 
 
 def values(name):
@@ -52,7 +63,7 @@ def install_security(app):
             if origin or os.environ.get('NETSCOPE_ENABLE_ADMIN_REFRESH') != 'true':
                 return jsonify(error='Administrative collection is disabled.'), 403
         if request.method == 'OPTIONS':
-            if request.path not in ('/api/live/snapshot', '/api/health'):
+            if request.path not in ('/api/live/snapshot', '/api/health') and not is_resolve_route(request.path):
                 return jsonify(error='Preflight not allowed.'), 403
             return '', 204
         if request.path == '/api/health':
@@ -77,6 +88,8 @@ def install_security(app):
             return jsonify(error='This account is not authorized for this network.'), 403
         if request.path == '/api/refresh' and uid not in values('NETSCOPE_ADMIN_UIDS'):
             return jsonify(error='Administrator access is required.'), 403
+        g.netscope_uid = uid
+        g.netscope_claims = claims
         return None
 
     @app.after_request
@@ -88,6 +101,8 @@ def install_security(app):
             origin = request.headers.get('Origin')
             if origin in values('NETSCOPE_ALLOWED_ORIGINS'):
                 response.headers['Access-Control-Allow-Origin'] = origin
-                response.headers['Access-Control-Allow-Methods'] = 'GET, OPTIONS'
+                response.headers['Access-Control-Allow-Methods'] = (
+                    'GET, POST, OPTIONS' if is_resolve_route(request.path) else 'GET, OPTIONS'
+                )
                 response.headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type'
         return response

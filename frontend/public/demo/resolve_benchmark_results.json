@@ -1,0 +1,580 @@
+{
+  "schema_version": 2,
+  "dataset_breakdown": {
+    "precomputed_demo_scenarios": 4,
+    "synthetic_test_scenarios": 1,
+    "held_out_live_observations": 0
+  },
+  "dataset_provenance": "4 precomputed demo scenarios + 1 synthetic incomplete-evidence case; 0 held-out live lab observations.",
+  "limitations": "5 demonstration/synthetic cases verify functional correctness and policy compliance only; they do not establish general diagnostic accuracy. Real OpenRouter inference requires OPENROUTER_API_KEY.",
+  "cases": [
+    {
+      "case_id": "demo_healthy",
+      "source_category": "precomputed_demo_scenario",
+      "expected_links": [],
+      "expect_abstain": true
+    },
+    {
+      "case_id": "demo_link_failure",
+      "source_category": "precomputed_demo_scenario",
+      "expected_links": [
+        "R2-R4"
+      ],
+      "expect_abstain": false
+    },
+    {
+      "case_id": "demo_bgp_failure",
+      "source_category": "precomputed_demo_scenario",
+      "expected_links": [
+        "R2-R4"
+      ],
+      "expect_abstain": false
+    },
+    {
+      "case_id": "demo_multiple_faults",
+      "source_category": "precomputed_demo_scenario",
+      "expected_links": [
+        "R2-R4",
+        "R4-R5"
+      ],
+      "expect_abstain": false
+    },
+    {
+      "case_id": "synthetic_incomplete_evidence",
+      "source_category": "synthetic_test_scenario",
+      "expected_links": [],
+      "expect_abstain": true
+    }
+  ],
+  "approaches": {
+    "deterministic_baseline": {
+      "label": "Deterministic Diagnosis Baseline",
+      "model": "rule_engine_v1",
+      "status": "evaluated",
+      "dataset_size": 5,
+      "fault_cases": 3,
+      "abstention_cases": 2,
+      "top1_accuracy": 1.0,
+      "top1_denominator": 3,
+      "top3_accuracy": 1.0,
+      "top3_denominator": 3,
+      "multi_fault_coverage": 1.0,
+      "multi_fault_denominator": 2,
+      "abstention_accuracy": 1.0,
+      "unsupported_conclusion_rate": 0.0,
+      "abstention_denominator": 2,
+      "evidence_citation_validity_rate": 1.0,
+      "evidence_relevance_rate": 1.0,
+      "valid_runbook_citation_rate": null,
+      "remediation_proposal_validity_rate": null,
+      "policy_rejected_count": null,
+      "fallback_frequency": 0.0,
+      "investigation_fallback_count": 0,
+      "remediation_fallback_count": null,
+      "llm_generated_proposal_count": null,
+      "llm_generated_citation_count": null,
+      "deterministically_attached_citation_count": null,
+      "avg_latency_ms": 0.44,
+      "llm_attempts": 0,
+      "successful_llm_calls": 0,
+      "failed_llm_calls": 0,
+      "total_tokens": 0,
+      "per_case_results": [
+        {
+          "case_id": "demo_healthy",
+          "expected_links": [],
+          "predicted_links": [],
+          "abstained": true,
+          "evidence_ids_valid": true,
+          "evidence_relevant": null,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": null,
+          "llm_attempts": 0,
+          "successful_llm_calls": 0,
+          "failed_llm_calls": 0,
+          "tokens": 0,
+          "latency_ms": 1.27
+        },
+        {
+          "case_id": "demo_link_failure",
+          "expected_links": [
+            "R2-R4"
+          ],
+          "predicted_links": [
+            "R2-R4"
+          ],
+          "abstained": false,
+          "evidence_ids_valid": true,
+          "evidence_relevant": true,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": null,
+          "llm_attempts": 0,
+          "successful_llm_calls": 0,
+          "failed_llm_calls": 0,
+          "tokens": 0,
+          "latency_ms": 0.33
+        },
+        {
+          "case_id": "demo_bgp_failure",
+          "expected_links": [
+            "R2-R4"
+          ],
+          "predicted_links": [
+            "R2-R4"
+          ],
+          "abstained": false,
+          "evidence_ids_valid": true,
+          "evidence_relevant": true,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": null,
+          "llm_attempts": 0,
+          "successful_llm_calls": 0,
+          "failed_llm_calls": 0,
+          "tokens": 0,
+          "latency_ms": 0.3
+        },
+        {
+          "case_id": "demo_multiple_faults",
+          "expected_links": [
+            "R2-R4",
+            "R4-R5"
+          ],
+          "predicted_links": [
+            "R2-R4",
+            "R4-R5"
+          ],
+          "abstained": false,
+          "evidence_ids_valid": true,
+          "evidence_relevant": true,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": null,
+          "llm_attempts": 0,
+          "successful_llm_calls": 0,
+          "failed_llm_calls": 0,
+          "tokens": 0,
+          "latency_ms": 0.19
+        },
+        {
+          "case_id": "synthetic_incomplete_evidence",
+          "expected_links": [],
+          "predicted_links": [],
+          "abstained": true,
+          "evidence_ids_valid": true,
+          "evidence_relevant": null,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": null,
+          "llm_attempts": 0,
+          "successful_llm_calls": 0,
+          "failed_llm_calls": 0,
+          "tokens": 0,
+          "latency_ms": 0.13
+        }
+      ]
+    },
+    "direct_llm": {
+      "label": "Direct LLM Diagnosis (No Baseline)",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "status": "evaluated",
+      "dataset_size": 5,
+      "fault_cases": 3,
+      "abstention_cases": 2,
+      "top1_accuracy": 0.0,
+      "top1_denominator": 3,
+      "top3_accuracy": 0.0,
+      "top3_denominator": 3,
+      "multi_fault_coverage": 0.0,
+      "multi_fault_denominator": 2,
+      "abstention_accuracy": 1.0,
+      "unsupported_conclusion_rate": 0.0,
+      "abstention_denominator": 2,
+      "evidence_citation_validity_rate": 1.0,
+      "evidence_relevance_rate": 0.0,
+      "valid_runbook_citation_rate": null,
+      "remediation_proposal_validity_rate": null,
+      "policy_rejected_count": null,
+      "fallback_frequency": 0.0,
+      "investigation_fallback_count": 0,
+      "remediation_fallback_count": null,
+      "llm_generated_proposal_count": null,
+      "llm_generated_citation_count": null,
+      "deterministically_attached_citation_count": null,
+      "avg_latency_ms": 14324.77,
+      "llm_attempts": 5,
+      "successful_llm_calls": 5,
+      "failed_llm_calls": 0,
+      "total_tokens": 14500,
+      "per_case_results": [
+        {
+          "case_id": "demo_healthy",
+          "expected_links": [],
+          "predicted_links": [],
+          "abstained": true,
+          "evidence_ids_valid": true,
+          "evidence_relevant": null,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": false,
+          "llm_attempts": 1,
+          "successful_llm_calls": 1,
+          "failed_llm_calls": 0,
+          "tokens": 1330,
+          "latency_ms": 12868.06
+        },
+        {
+          "case_id": "demo_link_failure",
+          "expected_links": [
+            "R2-R4"
+          ],
+          "predicted_links": [],
+          "abstained": false,
+          "evidence_ids_valid": true,
+          "evidence_relevant": false,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": false,
+          "llm_attempts": 1,
+          "successful_llm_calls": 1,
+          "failed_llm_calls": 0,
+          "tokens": 2888,
+          "latency_ms": 12383.28
+        },
+        {
+          "case_id": "demo_bgp_failure",
+          "expected_links": [
+            "R2-R4"
+          ],
+          "predicted_links": [],
+          "abstained": false,
+          "evidence_ids_valid": true,
+          "evidence_relevant": false,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": false,
+          "llm_attempts": 1,
+          "successful_llm_calls": 1,
+          "failed_llm_calls": 0,
+          "tokens": 3304,
+          "latency_ms": 16628.55
+        },
+        {
+          "case_id": "demo_multiple_faults",
+          "expected_links": [
+            "R2-R4",
+            "R4-R5"
+          ],
+          "predicted_links": [],
+          "abstained": false,
+          "evidence_ids_valid": true,
+          "evidence_relevant": false,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": false,
+          "llm_attempts": 1,
+          "successful_llm_calls": 1,
+          "failed_llm_calls": 0,
+          "tokens": 5500,
+          "latency_ms": 22803.93
+        },
+        {
+          "case_id": "synthetic_incomplete_evidence",
+          "expected_links": [],
+          "predicted_links": [],
+          "abstained": true,
+          "evidence_ids_valid": true,
+          "evidence_relevant": null,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": false,
+          "llm_attempts": 1,
+          "successful_llm_calls": 1,
+          "failed_llm_calls": 0,
+          "tokens": 1478,
+          "latency_ms": 6940.01
+        }
+      ]
+    },
+    "hybrid_deterministic_fallback": {
+      "label": "NETSCOPE Hybrid (Deterministic Fallback + RAG + Policy)",
+      "model": "deterministic_fallback",
+      "status": "evaluated",
+      "dataset_size": 5,
+      "fault_cases": 3,
+      "abstention_cases": 2,
+      "top1_accuracy": 1.0,
+      "top1_denominator": 3,
+      "top3_accuracy": 1.0,
+      "top3_denominator": 3,
+      "multi_fault_coverage": 1.0,
+      "multi_fault_denominator": 2,
+      "abstention_accuracy": 1.0,
+      "unsupported_conclusion_rate": 0.0,
+      "abstention_denominator": 2,
+      "evidence_citation_validity_rate": 1.0,
+      "evidence_relevance_rate": 1.0,
+      "valid_runbook_citation_rate": 1.0,
+      "remediation_proposal_validity_rate": 1.0,
+      "policy_rejected_count": 0,
+      "fallback_frequency": 0.6,
+      "investigation_fallback_count": 3,
+      "remediation_fallback_count": 0,
+      "llm_generated_proposal_count": 0,
+      "llm_generated_citation_count": 0,
+      "deterministically_attached_citation_count": 0,
+      "avg_latency_ms": 16.89,
+      "llm_attempts": 0,
+      "successful_llm_calls": 0,
+      "failed_llm_calls": 0,
+      "total_tokens": 0,
+      "per_case_results": [
+        {
+          "case_id": "demo_healthy",
+          "expected_links": [],
+          "predicted_links": [],
+          "abstained": true,
+          "evidence_ids_valid": true,
+          "evidence_relevant": null,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": null,
+          "llm_attempts": 0,
+          "successful_llm_calls": 0,
+          "failed_llm_calls": 0,
+          "tokens": 0,
+          "latency_ms": 18.42
+        },
+        {
+          "case_id": "demo_link_failure",
+          "expected_links": [
+            "R2-R4"
+          ],
+          "predicted_links": [
+            "R2-R4"
+          ],
+          "abstained": false,
+          "evidence_ids_valid": true,
+          "evidence_relevant": true,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": true,
+          "remediation_fallback_used": null,
+          "llm_attempts": 0,
+          "successful_llm_calls": 0,
+          "failed_llm_calls": 0,
+          "tokens": 0,
+          "latency_ms": 18.04
+        },
+        {
+          "case_id": "demo_bgp_failure",
+          "expected_links": [
+            "R2-R4"
+          ],
+          "predicted_links": [
+            "R2-R4"
+          ],
+          "abstained": false,
+          "evidence_ids_valid": true,
+          "evidence_relevant": true,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": true,
+          "remediation_fallback_used": null,
+          "llm_attempts": 0,
+          "successful_llm_calls": 0,
+          "failed_llm_calls": 0,
+          "tokens": 0,
+          "latency_ms": 16.31
+        },
+        {
+          "case_id": "demo_multiple_faults",
+          "expected_links": [
+            "R2-R4",
+            "R4-R5"
+          ],
+          "predicted_links": [
+            "R2-R4",
+            "R4-R5"
+          ],
+          "abstained": false,
+          "evidence_ids_valid": true,
+          "evidence_relevant": true,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": true,
+          "remediation_fallback_used": null,
+          "llm_attempts": 0,
+          "successful_llm_calls": 0,
+          "failed_llm_calls": 0,
+          "tokens": 0,
+          "latency_ms": 16.24
+        },
+        {
+          "case_id": "synthetic_incomplete_evidence",
+          "expected_links": [],
+          "predicted_links": [],
+          "abstained": true,
+          "evidence_ids_valid": true,
+          "evidence_relevant": null,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": null,
+          "llm_attempts": 0,
+          "successful_llm_calls": 0,
+          "failed_llm_calls": 0,
+          "tokens": 0,
+          "latency_ms": 15.43
+        }
+      ]
+    },
+    "hybrid_live_llm": {
+      "label": "NETSCOPE Hybrid (Live OpenRouter)",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "status": "evaluated",
+      "dataset_size": 5,
+      "fault_cases": 3,
+      "abstention_cases": 2,
+      "top1_accuracy": 1.0,
+      "top1_denominator": 3,
+      "top3_accuracy": 1.0,
+      "top3_denominator": 3,
+      "multi_fault_coverage": 1.0,
+      "multi_fault_denominator": 2,
+      "abstention_accuracy": 1.0,
+      "unsupported_conclusion_rate": 0.0,
+      "abstention_denominator": 2,
+      "evidence_citation_validity_rate": 1.0,
+      "evidence_relevance_rate": 1.0,
+      "valid_runbook_citation_rate": 1.0,
+      "remediation_proposal_validity_rate": 1.0,
+      "policy_rejected_count": 0,
+      "fallback_frequency": 0.4,
+      "investigation_fallback_count": 0,
+      "remediation_fallback_count": 2,
+      "llm_generated_proposal_count": 1,
+      "llm_generated_citation_count": 0,
+      "deterministically_attached_citation_count": 1,
+      "avg_latency_ms": 16490.09,
+      "llm_attempts": 6,
+      "successful_llm_calls": 4,
+      "failed_llm_calls": 2,
+      "total_tokens": 15554,
+      "per_case_results": [
+        {
+          "case_id": "demo_healthy",
+          "expected_links": [],
+          "predicted_links": [],
+          "abstained": true,
+          "evidence_ids_valid": true,
+          "evidence_relevant": null,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": false,
+          "llm_attempts": 0,
+          "successful_llm_calls": 0,
+          "failed_llm_calls": 0,
+          "tokens": 0,
+          "latency_ms": 47.63
+        },
+        {
+          "case_id": "demo_link_failure",
+          "expected_links": [
+            "R2-R4"
+          ],
+          "predicted_links": [
+            "R2-R4"
+          ],
+          "abstained": false,
+          "evidence_ids_valid": true,
+          "evidence_relevant": true,
+          "proposal_generation_mode": "deterministic_fallback",
+          "citations_source": "deterministic_fallback",
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": true,
+          "llm_attempts": 2,
+          "successful_llm_calls": 1,
+          "failed_llm_calls": 1,
+          "tokens": 2570,
+          "latency_ms": 21787.81
+        },
+        {
+          "case_id": "demo_bgp_failure",
+          "expected_links": [
+            "R2-R4"
+          ],
+          "predicted_links": [
+            "R2-R4"
+          ],
+          "abstained": false,
+          "evidence_ids_valid": true,
+          "evidence_relevant": true,
+          "proposal_generation_mode": "llm_openrouter",
+          "citations_source": "deterministically_attached",
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": false,
+          "llm_attempts": 2,
+          "successful_llm_calls": 2,
+          "failed_llm_calls": 0,
+          "tokens": 8539,
+          "latency_ms": 32355.89
+        },
+        {
+          "case_id": "demo_multiple_faults",
+          "expected_links": [
+            "R2-R4",
+            "R4-R5"
+          ],
+          "predicted_links": [
+            "R2-R4",
+            "R4-R5"
+          ],
+          "abstained": false,
+          "evidence_ids_valid": true,
+          "evidence_relevant": true,
+          "proposal_generation_mode": "deterministic_fallback",
+          "citations_source": "deterministic_fallback",
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": true,
+          "llm_attempts": 2,
+          "successful_llm_calls": 1,
+          "failed_llm_calls": 1,
+          "tokens": 4445,
+          "latency_ms": 28214.76
+        },
+        {
+          "case_id": "synthetic_incomplete_evidence",
+          "expected_links": [],
+          "predicted_links": [],
+          "abstained": true,
+          "evidence_ids_valid": true,
+          "evidence_relevant": null,
+          "proposal_generation_mode": null,
+          "citations_source": null,
+          "investigation_fallback_used": false,
+          "remediation_fallback_used": false,
+          "llm_attempts": 0,
+          "successful_llm_calls": 0,
+          "failed_llm_calls": 0,
+          "tokens": 0,
+          "latency_ms": 44.34
+        }
+      ]
+    }
+  }
+}

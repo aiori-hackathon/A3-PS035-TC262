@@ -58,9 +58,10 @@
 @media (max-width: 700px) {
   .investigation-library .workspace-header { height: auto; min-height: 82px; padding: 20px; gap: 20px; flex-wrap: wrap; }
   .investigation-library nav { gap: 18px; }
-  .library-main { padding: 24px 16px 40px; }
+  .library-main { padding: 24px 14px 40px; }
   .library-intro, .library-record-top, .library-record-bottom, .library-scope { flex-direction: column; align-items: flex-start; }
-  .library-controls, .library-record { padding: 18px; }
+  .library-controls, .library-record { padding: 14px; }
+  .library-controls input, .library-controls select { padding: 10px; font-size: 13px; }
   .library-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .library-record dl { gap: 16px; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .library-actions { width: 100%; justify-content: space-between; }

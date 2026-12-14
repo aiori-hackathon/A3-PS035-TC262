@@ -7,6 +7,7 @@ import { liveConfiguration, freshness } from '../services/liveApi';
 import { SCENARIO_IDS } from '../services/demoScenarios';
 import { runInvestigation, relatedContext, investigativeSteps, evidenceCoverageAnalysis } from '../services/faultInvestigation';
 import SaveInvestigation from '../components/SaveInvestigation';
+import ResolveAnalysisPanel from '../components/ResolveAnalysisPanel';
 import '../styles/UserDashboard.css';
 import '../styles/LiveMonitoring.css';
 import '../styles/FaultInvestigation.css';
@@ -18,7 +19,11 @@ export default function FaultInvestigation() {
   const location = useLocation();
   const navigate = useNavigate();
   const [source, setSource] = useState(() => new URLSearchParams(location.search).get('source') === 'live' ? 'live' : 'demo');
-  const [scenarioId, setScenarioId] = useState('healthy');
+  const [scenarioId, setScenarioId] = useState(() => {
+    const requested = new URLSearchParams(location.search).get('scenario');
+    return requested && SCENARIO_IDS.includes(requested) ? requested : 'healthy';
+  });
+  const initialRunId = new URLSearchParams(location.search).get('runId');
   function changeSource(nextSource) {
     setSource(nextSource);
     const query = new URLSearchParams(location.search);
@@ -37,11 +42,11 @@ export default function FaultInvestigation() {
       </section>
       <div className="fault-process" aria-label="Investigation steps"><div className="is-current"><span>01</span><div><strong>Choose source</strong><small>Live or simulated</small></div></div><ChevronRight /><div><span>02</span><div><strong>Run diagnosis</strong><small>Capture observations</small></div></div><ChevronRight /><div><span>03</span><div><strong>Review evidence</strong><small>Trace impact</small></div></div><ChevronRight /><div><span>04</span><div><strong>Preserve result</strong><small>Save the record</small></div></div></div>
       <section className="live-panel fault-step-panel fault-source-panel"><div className="fault-step-heading"><span>01</span><div><p>START HERE</p><h2>Choose your evidence source</h2></div></div><p className="fault-step-copy">Pick a captured lab scenario for a guided walkthrough, or inspect the latest read-only telemetry from your lab.</p><div className="fault-source-options" role="group" aria-label="Evidence source"><button type="button" className={source === 'demo' ? 'is-selected' : ''} aria-pressed={source === 'demo'} onClick={() => changeSource('demo')}><span className="fault-source-icon"><ScanLine size={21} /></span><span><strong>Simulated lab</strong><small>Explore a recorded network scenario</small></span><i>{source === 'demo' && <Check size={15} />}</i></button><button type="button" className={source === 'live' ? 'is-selected' : ''} aria-pressed={source === 'live'} onClick={() => changeSource('live')}><span className="fault-source-icon"><Activity size={21} /></span><span><strong>Live telemetry</strong><small>Review the latest stored observations</small></span><i>{source === 'live' && <Check size={15} />}</i></button></div>{source === 'demo' && <label className="fault-scenario-select">RECORDED SCENARIO<select id="fault-recorded-scenario" name="scenarioId" value={scenarioId} onChange={event => setScenarioId(event.target.value)}>{SCENARIO_IDS.map(id => <option key={id} value={id}>{text(id)}</option>)}</select></label>}</section>
-      <InvestigationRun key={`${currentUser.uid}:${source}:${scenarioId}`} user={currentUser} source={source} scenarioId={scenarioId} />
+      <InvestigationRun key={`${currentUser.uid}:${source}:${scenarioId}`} user={currentUser} source={source} scenarioId={scenarioId} initialRunId={initialRunId} />
     </main>
   </div>;
 }
-function InvestigationRun({ user, source, scenarioId }) {
+function InvestigationRun({ user, source, scenarioId, initialRunId }) {
   const [configuration] = useState(liveConfiguration);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState({ status: 'idle', snapshot: null, error: '' });
@@ -104,7 +109,11 @@ function InvestigationRun({ user, source, scenarioId }) {
       </section>
       <section className="live-panel fault-step-panel"><div className="fault-step-heading"><span>04</span><div><p>WHAT COULD BE AFFECTED</p><h2>Estimated impact</h2></div></div><p>Impact applies to the full captured result, including faults outside the selected context.</p><p>{text(snapshot.diagnosis.impact_analysis?.limitations || snapshot.diagnosis.impact_analysis?.message)}</p>{(snapshot.diagnosis.impact_analysis?.affected_links || []).map((item,index) => <article className="live-record" key={index}><strong>{text(typeof item === 'string' ? item : item.link)}{item.impact && ` · ${text(item.impact)}`}</strong>{item.assessment && <p>{text(item.assessment)}</p>}</article>)}</section>
       <section className="live-panel fault-step-panel"><div className="fault-step-heading"><span>05</span><div><p>OPERATOR CHECKLIST</p><h2>Suggested investigative steps</h2></div></div><p>Recommendations for an authorized operator; these checks have not been executed.</p><ol className="fault-checklist">{investigativeSteps(snapshot, context).map((step,index) => <li key={step}><span>{String(index + 1).padStart(2,'0')}</span>{step}</li>)}</ol></section>
+      <ResolveAnalysisPanel key={attempt} user={user} source={source} scenarioId={scenarioId} snapshot={snapshot} initialRunId={initialRunId} />
       <section className="live-panel fault-step-panel fault-preserve-panel"><div className="fault-step-heading"><span>06</span><div><p>KEEP A TRACEABLE RECORD</p><h2>Preserve this result</h2></div></div><p>Saves the complete captured snapshot, including observations outside the selected context. {source === 'live' && 'This copies network observations into your private Firestore investigation history.'}</p><SaveInvestigation key={attempt} scenario={snapshot} /></section>
     </>}
+    {!snapshot && initialRunId && (
+      <ResolveAnalysisPanel user={user} source={source} scenarioId={scenarioId} snapshot={null} initialRunId={initialRunId} />
+    )}
   </>;
 }

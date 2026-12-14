@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router";
 
 const Landing = lazy(() => import("./pages/Landing"));
 const DemoDashboard = lazy(() => import("./DemoDashboard"));
@@ -20,6 +20,11 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import RouteBoundary from "./components/RouteBoundary";
 
 import "./styles/Auth.css";
+
+function ResolveRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/dashboard/investigate${search}`} replace />;
+}
 
 export default function App() {
   return (
@@ -47,6 +52,8 @@ export default function App() {
           />
 
           <Route path="/dashboard/investigate" element={<ProtectedRoute><FaultInvestigation /></ProtectedRoute>} />
+
+          <Route path="/dashboard/resolve" element={<ProtectedRoute><ResolveRedirect /></ProtectedRoute>} />
 
           <Route path="/dashboard/live" element={<ProtectedRoute><LiveMonitoring /></ProtectedRoute>} />
 
