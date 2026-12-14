@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "description": "Curated generic FRRouting and Linux network troubleshooting knowledge base (no scenario labels or benchmark answers).",
+  "entries": [
+    {
+      "doc_id": "KB-FRR-BGP-01",
+      "chunk_id": "KB-FRR-BGP-01-S1",
+      "source_title": "FRRouting BGP User Guide — Neighbor State Troubleshooting",
+      "source_url": "https://docs.frrouting.org/en/latest/bgp.html",
+      "section": "BGP Session Establishment (Idle / Active / Connect)",
+      "category": "bgp_session_failure",
+      "applicable_conditions": "BGP neighbor state is Idle, Active, or Connect while interface state is operationally up.",
+      "limitations": "Control-plane BGP state alone does not distinguish administrative peer shutdown from remote-AS mismatch or ACL filtering without running-config and reachability checks.",
+      "content": "When a BGP peering session remains in Idle or Active state, verify IP reachability between peering addresses using bounded ICMP ping, confirm TCP port 179 connectivity, and inspect BGP neighbor configuration with 'show ip bgp summary' and 'show bgp neighbors <peer-ip>'. Check whether the neighbor is administratively shut down ('neighbor <ip> shutdown') before modifying timers or policies."
+    },
+    {
+      "doc_id": "KB-FRR-BGP-02",
+      "chunk_id": "KB-FRR-BGP-02-S1",
+      "source_title": "FRRouting BGP User Guide — AS Number & Neighbor Configuration",
+      "source_url": "https://docs.frrouting.org/en/latest/bgp.html",
+      "section": "Remote-AS Configuration Mismatch",
+      "category": "remote_as_mismatch",
+      "applicable_conditions": "Direct physical link and ICMP probe succeed (0% packet loss), but BGP session fails to establish and config comparison or notifications indicate AS mismatch.",
+      "limitations": "Requires comparing intended AS topology plan against both endpoints' running BGP configuration; never assume which side is wrong without operator verification.",
+      "content": "A remote-AS mismatch occurs when the local 'neighbor <ip> remote-as <asn>' does not match the peer router's 'router bgp <asn>' configuration. Because Layer 1/Layer 2 and IP reachability remain healthy, active ICMP probes succeed while BGP remains Idle or resets with NOTIFICATION Bad Peer AS. Verify both routers' intended ASN, update the mismatched peer under operator approval, and confirm the session reaches Established."
+    },
+    {
+      "doc_id": "KB-FRR-BGP-03",
+      "chunk_id": "KB-FRR-BGP-03-S1",
+      "source_title": "FRRouting BGP User Guide — Prefix Advertisement & RIB Inspection",
+      "source_url": "https://docs.frrouting.org/en/latest/bgp.html",
+      "section": "Route and Prefix Withdrawal (Zero Prefixes Received)",
+      "category": "prefix_withdrawal",
+      "applicable_conditions": "BGP session is Established, but State/PfxRcd is 0 or an expected prefix is absent from the BGP RIB.",
+      "limitations": "Zero prefixes received can result from legitimate route policy filtering, upstream withdrawal, or missing 'network' statements.",
+      "content": "When a BGP neighbor is Established with zero prefixes received, inspect 'show ip bgp neighbors <peer-ip> received-routes' and 'show ip bgp <prefix>' on both ends. Verify whether the originating router still advertises the prefix under 'address-family ipv4 unicast' ('network <prefix>') and whether inbound/outbound route-maps or prefix-lists are filtering the advertisement."
+    },
+    {
+      "doc_id": "KB-LINUX-NET-01",
+      "chunk_id": "KB-LINUX-NET-01-S1",
+      "source_title": "Linux iproute2 ip-link Manual",
+      "source_url": "https://man7.org/linux/man-pages/man8/ip-link.8.html",
+      "section": "Operational Interface Down State",
+      "category": "interface_failure",
+      "applicable_conditions": "Router interface reports DOWN or LOWERLAYERDOWN in 'ip -br link' alongside 100% active probe packet loss.",
+      "limitations": "Software CLI cannot repair a disconnected cable, damaged transceiver, or host bridge failure; if admin state is UP while operstate is DOWN, physical or L2 inspection is required.",
+      "content": "Inspect link administrative and operational state using 'ip -br link' and 'ip -s link show <dev>'. If the interface is administratively down, an operator may restore it with 'ip link set dev <dev> up' after verifying maintenance safety. If the interface is administratively UP but carrier/lower-layer is DOWN, escalate for physical path, veth/bridge, or transceiver inspection."
+    },
+    {
+      "doc_id": "KB-OPS-PHYS-01",
+      "chunk_id": "KB-OPS-PHYS-01-S1",
+      "source_title": "NETSCOPE Operations Guide — Physical & L1 Escalation",
+      "source_url": "docs/PS035_ALIGNMENT.md",
+      "section": "Suspected Physical Connectivity Failure",
+      "category": "physical_connectivity",
+      "applicable_conditions": "100% active probe loss across a link, interface down/lowerlayerdown, or simultaneous multi-layer outage on a point-to-point link.",
+      "limitations": "Active ICMP probes and interface counters cannot isolate fiber/cable faults from upstream L2 switch or container bridge faults.",
+      "content": "Do not attempt to mask a suspected physical link failure with BGP or routing configuration changes. Escalate to an authorized operator to inspect physical cabling, transceiver optics, or virtual bridge/container interface attachments on both endpoints. Verify alternate topology paths before taking the link out of service."
+    },
+    {
+      "doc_id": "KB-LINUX-NET-02",
+      "chunk_id": "KB-LINUX-NET-02-S1",
+      "source_title": "Linux tc-netem Traffic Control Manual",
+      "source_url": "https://man7.org/linux/man-pages/man8/tc-netem.8.html",
+      "section": "Packet Loss and Elevated Latency Diagnostics",
+      "category": "packet_loss_latency",
+      "applicable_conditions": "Active probes report partial packet loss (>0% and <100%) or elevated RTT (>=100 ms) while interface and BGP remain up.",
+      "limitations": "ICMP probe RTT/loss measures control-plane ping behavior only and may reflect queuing, congestion, or shaping rather than hardware failure.",
+      "content": "When probes show elevated RTT or partial packet loss, inspect interface error/drop counters ('ip -s link show <dev>') and active queuing disciplines ('tc qdisc show dev <dev>') on both link endpoints. Compare directional probe asymmetry to localize which egress interface is introducing delay or drops."
+    },
+    {
+      "doc_id": "KB-OPS-COLL-01",
+      "chunk_id": "KB-OPS-COLL-01-S1",
+      "source_title": "NETSCOPE Operations Guide — Telemetry Collection Completeness",
+      "source_url": "docs/FAULT_LAB_RUNBOOK.md",
+      "section": "Telemetry Collection or Probe Unavailability",
+      "category": "collection_failure",
+      "applicable_conditions": "One or more routers report healthy_collection=false, BGP_COLLECTION_FAILURE, or ACTIVE_PROBE_UNAVAILABLE.",
+      "limitations": "Missing telemetry or unavailable probes are missing evidence, never proof of either health or fault.",
+      "content": "When telemetry collection fails or active probes are unavailable, refrain from concluding a specific link fault. Verify collector reachability, container/router daemon status, and snapshot freshness before re-collecting observations."
+    }
+  ]
+}

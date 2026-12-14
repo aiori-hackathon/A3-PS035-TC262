@@ -581,12 +581,23 @@ function App() {
               </p>
             </div>
 
-            <SaveInvestigation
-              key={`${scenarioId}-${reload}`}
-              scenario={
-                !loading && data?.scenario?.id === scenarioId ? data : null
-              }
-            />
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+              <button
+                type="button"
+                className="demo-save-button"
+                onClick={() =>
+                  navigate(`/dashboard/investigate?scenario=${encodeURIComponent(scenarioId)}`)
+                }
+              >
+                Investigate with AI ↗
+              </button>
+              <SaveInvestigation
+                key={`${scenarioId}-${reload}`}
+                scenario={
+                  !loading && data?.scenario?.id === scenarioId ? data : null
+                }
+              />
+            </div>
           </div>
         </section>
 

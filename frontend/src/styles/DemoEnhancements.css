@@ -206,8 +206,9 @@
 @media(max-width:600px) { .demo-page .bench-kpi-grid { grid-template-columns:1fr; } }
 
 /* Focused tabbed demo navigation */
-.demo-page .demo-nav-btn { width:100%; border:0; background:transparent; text-align:left; font:inherit; color:#777167; cursor:pointer; white-space:nowrap; }
+.demo-page .demo-nav-btn { width:100%; max-width:100%; min-width:0; border:0; background:transparent; text-align:left; font:inherit; color:#777167; cursor:pointer; white-space:normal; line-height:1.25; }
 .demo-page .demo-nav-btn:hover { color:#292924; background:#f2ede5; }
 .demo-page .demo-nav-btn.active { color:#a34f30; background:#fae8dd; font-weight:700; }
-.demo-page .demo-nav-label { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.demo-page .demo-nav-label { flex:1; min-width:0; overflow-wrap:anywhere; }
+@media(max-width:900px) { .demo-page .demo-nav-btn { width:auto; flex:0 0 auto; white-space:nowrap; } .demo-page .demo-nav-label { flex:0 0 auto; } }
 .demo-page .refresh-button.is-active-toggle { background:#292924; color:#fff7eb; border-color:#292924; }

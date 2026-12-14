@@ -1,8 +1,29 @@
 
 from pathlib import Path
 import json
+import os
 
 from flask import Flask, jsonify
+
+
+def _load_local_env() -> None:
+    """Load key=value pairs from project-root .env without overriding explicit process env."""
+    env_file = Path(__file__).resolve().parents[2] / ".env"
+    if not env_file.is_file():
+        return
+    for raw_line in env_file.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+_load_local_env()
+
 from app.api.security import install_security
 from app.api.live import live
 
@@ -16,6 +37,8 @@ install_security(app)
 app.register_blueprint(live)
 from app.api.telemetry_store import telemetry_ingest
 app.register_blueprint(telemetry_ingest)
+from app.api.resolve import resolve_bp
+app.register_blueprint(resolve_bp)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"

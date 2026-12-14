@@ -141,15 +141,19 @@ a {
 
 .navigation {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 7px;
+  min-width: 0;
 }
 
 .nav-item {
   min-height: 48px;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 13px;
-  padding: 0 15px;
+  padding: 10px 15px;
   border-radius: 15px;
   font-size: 13px;
   font-weight: 600;
@@ -158,6 +162,10 @@ a {
     color .25s ease,
     background .25s ease,
     transform .25s ease;
+}
+
+.nav-item svg {
+  flex-shrink: 0;
 }
 
 .nav-item:hover {
@@ -1258,7 +1266,7 @@ a {
     padding-bottom: 3px;
   }
 
-  .nav-item { white-space: nowrap; }
+  .nav-item { flex: 0 0 auto; white-space: nowrap; }
 
   .main-content { padding: 26px 18px; }
   .lower-grid { grid-template-columns: 1fr; gap: 0; }
