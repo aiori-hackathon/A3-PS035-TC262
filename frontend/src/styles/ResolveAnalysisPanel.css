@@ -196,8 +196,10 @@
   margin-top: 8px;
 }
 
+.live-page .resolve-ai-panel .resolve-ai-chip,
 .resolve-ai-chip {
-  padding: 5px 9px;
+  min-height: 44px;
+  padding: 8px 14px;
   border: 1px solid #d9d3c5;
   border-radius: 999px;
   background: #f5f1e8;
@@ -206,6 +208,13 @@
   font-weight: 600;
 }
 
+.live-page .resolve-ai-panel .resolve-ai-chip:not(:disabled):hover,
+.resolve-ai-chip:not(:disabled):hover {
+  border-color: #bd765b;
+  background: #efe8da;
+}
+
+.live-page .resolve-ai-panel .resolve-ai-chip.is-selected,
 .resolve-ai-chip.is-selected {
   border-color: #a65337;
   background: #f6e7dd;

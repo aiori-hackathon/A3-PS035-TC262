@@ -403,9 +403,11 @@ export default function ResolveAnalysisPanel({
           <details className="resolve-ai-section">
             <summary>Engineer decision</summary>
             <div className="resolve-ai-section-body">
-              <label className="resolve-ai-field">
+              <label className="resolve-ai-field" htmlFor="resolve-decision-notes">
                 Decision notes
                 <input
+                  id="resolve-decision-notes"
+                  name="decisionNotes"
                   type="text"
                   value={decisionNotes}
                   onChange={(e) => setDecisionNotes(e.target.value)}
@@ -489,9 +491,11 @@ export default function ResolveAnalysisPanel({
               )}
               <div className="resolve-ai-two-col">
                 <div>
-                  <label className="resolve-ai-field">
+                  <label className="resolve-ai-field" htmlFor="resolve-operator-uid">
                     Authorized operator UID
                     <input
+                      id="resolve-operator-uid"
+                      name="operatorUid"
                       type="text"
                       value={operatorUid}
                       onChange={(e) => setOperatorUid(e.target.value)}
@@ -518,9 +522,11 @@ export default function ResolveAnalysisPanel({
                   </button>
                 </div>
                 <div>
-                  <label className="resolve-ai-field">
+                  <label className="resolve-ai-field" htmlFor="resolve-intervention-notes">
                     Manual intervention notes
                     <input
+                      id="resolve-intervention-notes"
+                      name="interventionNotes"
                       type="text"
                       value={interventionNotes}
                       onChange={(e) => setInterventionNotes(e.target.value)}
@@ -554,9 +560,11 @@ export default function ResolveAnalysisPanel({
             <summary>Recovery verification</summary>
             <div className="resolve-ai-section-body">
               {run.source_mode === 'recorded_demo' && verificationFixtures.length > 0 && (
-                <label className="resolve-ai-field">
+                <label className="resolve-ai-field" htmlFor="resolve-verification-fixture">
                   Simulated verification fixture (Demo mode)
                   <select
+                    id="resolve-verification-fixture"
+                    name="verificationFixture"
                     value={selectedFixtureId}
                     onChange={(e) => setSelectedFixtureId(e.target.value)}
                   >
