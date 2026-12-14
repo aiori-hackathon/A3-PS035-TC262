@@ -242,10 +242,10 @@ Run `sudo python3 -m app.collector.fault_lab list` on the lab VM to inspect all 
 
 ---
 
-## 10. Engineering &amp; Verification Highlights
+## 10. Repository Activity
 
 <div align="center">
-  <a href="https://github.com/aiori-hackathon/A3-PS035-TC262/pulls?q=is%3Apr+is%3Amerged">
-    <img src="docs/assets/engineering-metrics.svg" alt="NETSCOPE Engineering Highlights: 83 Commits, 16 Merged PRs, 179 Passing Tests, 16 Fault Scenarios, 24.7s Live Verification" width="100%" />
+  <a href="https://github.com/aiori-hackathon/A3-PS035-TC262">
+    <img src="docs/assets/engineering-metrics.svg" alt="aiori-hackathon/A3-PS035-TC262 — 83 Commits, 16 Merged PRs, 179 Passing Tests, 24.7s Live Verification" width="100%" />
   </a>
 </div>

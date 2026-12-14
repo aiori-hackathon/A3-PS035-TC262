@@ -1,58 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220" role="img" aria-label="NETSCOPE Engineering Highlights: 83 Commits, 16 Merged PRs, 179 Tests Passing, 16 Fault Scenarios, 24.7s Live Verification">
-  <defs>
-    <linearGradient id="metBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#191715"/>
-      <stop offset="100%" stop-color="#241F1C"/>
-    </linearGradient>
-    <pattern id="metGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#F5EFE6" fill-opacity="0.05"/>
-    </pattern>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="256" viewBox="0 0 1200 256" role="img" aria-label="aiori-hackathon/A3-PS035-TC262: 83 Commits, 16 Merged PRs, 179 Passing Tests, 24.7s Live Verification">
+  <rect width="1200" height="256" rx="16" fill="#0D1117"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="254.5" rx="15.25" fill="none" stroke="#30363D" stroke-width="1.5"/>
 
-  <rect width="1200" height="220" rx="22" fill="url(#metBg)"/>
-  <rect width="1200" height="220" rx="22" fill="url(#metGrid)"/>
-  <rect x="0.75" y="0.75" width="1198.5" height="218.5" rx="21.25" fill="none" stroke="#F5EFE6" stroke-opacity="0.12" stroke-width="1.5"/>
+  <!-- Repo Header -->
+  <g transform="translate(36, 30)">
+    <circle cx="24" cy="24" r="24" fill="#161B22" stroke="#30363D" stroke-width="1.5"/>
+    <circle cx="24" cy="17" r="4.5" fill="none" stroke="#EA7850" stroke-width="2.2"/>
+    <circle cx="16" cy="31" r="4.5" fill="none" stroke="#7AC793" stroke-width="2.2"/>
+    <circle cx="32" cy="31" r="4.5" fill="none" stroke="#7AC793" stroke-width="2.2"/>
+    <path d="M24 21.5 V25 M24 25 L16 26.5 M24 25 L32 26.5" stroke="#8B949E" stroke-width="1.8" fill="none"/>
 
-  <text x="36" y="38" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">ENGINEERING &amp; LIVE VERIFICATION METRICS · AIORI-HACKATHON/A3-PS035-TC262</text>
+    <text x="64" y="23" fill="#8B949E" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="20" font-weight="500">aiori-hackathon/<tspan fill="#F0F6FC" font-weight="700">A3-PS035-TC262</tspan></text>
+    <circle cx="70" cy="43" r="5" fill="#F1E05A"/>
+    <text x="82" y="47.5" fill="#8B949E" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13.5">JavaScript · Python · FRRouting · PS-035</text>
+  </g>
 
-  <!-- 5 Metric Cards -->
-  <g transform="translate(36, 58)" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">
-    <!-- Card 1 -->
-    <rect width="212" height="128" rx="14" fill="#141210" fill-opacity="0.85" stroke="#EA7850" stroke-opacity="0.45"/>
-    <text x="20" y="54" fill="#FAF7F2" font-size="38" font-weight="800">83</text>
-    <text x="20" y="82" fill="#FFB899" font-size="13.5" font-weight="700">Git Commits</text>
-    <text x="20" y="104" fill="#A89F95" font-family="ui-monospace, monospace" font-size="11">16 Merged PRs</text>
+  <!-- 4 Clean Stat Columns -->
+  <g transform="translate(36, 114)" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+    <!-- Stat 1: 83 Commits + sparkline -->
+    <text x="0" y="26" fill="#F0F6FC" font-size="28" font-weight="700">83</text>
+    <polyline points="46,24 58,20 70,22 82,13 94,15 108,6" fill="none" stroke="#3FB950" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="46,24 58,20 70,22 82,13 94,15 108,6 108,26 46,26" fill="#3FB950" fill-opacity="0.16"/>
+    <text x="0" y="50" fill="#8B949E" font-size="13.5">Commits</text>
 
-    <!-- Card 2 -->
-    <g transform="translate(229, 0)">
-      <rect width="212" height="128" rx="14" fill="#141210" fill-opacity="0.85" stroke="#7AC793" stroke-opacity="0.45"/>
-      <text x="20" y="54" fill="#FAF7F2" font-size="38" font-weight="800">179</text>
-      <text x="20" y="82" fill="#9EE2B2" font-size="13.5" font-weight="700">Passing Tests</text>
-      <text x="20" y="104" fill="#A89F95" font-family="ui-monospace, monospace" font-size="11">99 Python · 80 JS</text>
+    <!-- Stat 2: 16 Merged PRs -->
+    <g transform="translate(290, 0)">
+      <text x="0" y="26" fill="#F0F6FC" font-size="28" font-weight="700">16</text>
+      <text x="0" y="50" fill="#8B949E" font-size="13.5">Merged pull requests</text>
     </g>
 
-    <!-- Card 3 -->
-    <g transform="translate(458, 0)">
-      <rect width="212" height="128" rx="14" fill="#141210" fill-opacity="0.85" stroke="#A78BFA" stroke-opacity="0.45"/>
-      <text x="20" y="54" fill="#FAF7F2" font-size="38" font-weight="800">16</text>
-      <text x="20" y="82" fill="#DDD6FE" font-size="13.5" font-weight="700">Fault Scenarios</text>
-      <text x="20" y="104" fill="#A89F95" font-family="ui-monospace, monospace" font-size="11">L1 · BGP · Netem · Prefix</text>
+    <!-- Stat 3: 179 Passing Tests -->
+    <g transform="translate(580, 0)">
+      <text x="0" y="26" fill="#F0F6FC" font-size="28" font-weight="700">179</text>
+      <text x="0" y="50" fill="#8B949E" font-size="13.5">Passing tests (99 Py · 80 JS)</text>
     </g>
 
-    <!-- Card 4 -->
-    <g transform="translate(687, 0)">
-      <rect width="212" height="128" rx="14" fill="#141210" fill-opacity="0.85" stroke="#60A5FA" stroke-opacity="0.45"/>
-      <text x="20" y="54" fill="#FAF7F2" font-size="38" font-weight="800">24.7s</text>
-      <text x="20" y="82" fill="#BFDBFE" font-size="13.5" font-weight="700">Live Verification</text>
-      <text x="20" y="104" fill="#A89F95" font-family="ui-monospace, monospace" font-size="11">5/5 Checks PASS</text>
+    <!-- Stat 4: 24.7s Live Verification -->
+    <g transform="translate(870, 0)">
+      <text x="0" y="26" fill="#F0F6FC" font-size="28" font-weight="700">24.7s</text>
+      <text x="0" y="50" fill="#8B949E" font-size="13.5">Live recovery verification</text>
+    </g>
+  </g>
+
+  <!-- Language Breakdown Bar -->
+  <g transform="translate(36, 188)">
+    <clipPath id="barClip">
+      <rect width="1128" height="9" rx="4.5"/>
+    </clipPath>
+    <g clip-path="url(#barClip)">
+      <rect x="0" y="0" width="662" height="9" fill="#F1E05A"/>
+      <rect x="664" y="0" width="231" height="9" fill="#663399"/>
+      <rect x="897" y="0" width="227" height="9" fill="#3572A5"/>
+      <rect x="1125" y="0" width="5" height="9" fill="#E34C26"/>
     </g>
 
-    <!-- Card 5 -->
-    <g transform="translate(916, 0)">
-      <rect width="212" height="128" rx="14" fill="#141210" fill-opacity="0.85" stroke="#F59E0B" stroke-opacity="0.45"/>
-      <text x="20" y="54" fill="#FAF7F2" font-size="36" font-weight="800">96×–250×</text>
-      <text x="20" y="82" fill="#FDE68A" font-size="13.5" font-weight="700">Faster Triage</text>
-      <text x="20" y="104" fill="#A89F95" font-family="ui-monospace, monospace" font-size="11">vs Manual CLI Sweep</text>
+    <!-- Legend -->
+    <g transform="translate(0, 32)" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13.5">
+      <circle cx="6" cy="-4.5" r="5" fill="#F1E05A"/>
+      <text x="18" y="0" fill="#F0F6FC" font-weight="600">JavaScript <tspan fill="#8B949E" font-weight="400">58.7%</tspan></text>
+
+      <circle cx="296" cy="-4.5" r="5" fill="#663399"/>
+      <text x="308" y="0" fill="#F0F6FC" font-weight="600">CSS <tspan fill="#8B949E" font-weight="400">20.5%</tspan></text>
+
+      <circle cx="586" cy="-4.5" r="5" fill="#3572A5"/>
+      <text x="598" y="0" fill="#F0F6FC" font-weight="600">Python <tspan fill="#8B949E" font-weight="400">20.4%</tspan></text>
+
+      <circle cx="876" cy="-4.5" r="5" fill="#E34C26"/>
+      <text x="888" y="0" fill="#F0F6FC" font-weight="600">HTML <tspan fill="#8B949E" font-weight="400">0.4%</tspan></text>
     </g>
   </g>
 </svg>
