@@ -36,31 +36,9 @@
 
 ## 1. System Architecture
 
-```mermaid
-flowchart LR
-  subgraph VM["Ubuntu Lab VM (Containerlab PS-035)"]
-    R["5 FRR Routers<br/>(R1 - R5)"] --> C["Parallel Collector + ICMP Probes<br/>(~2s ThreadPool sweep)"]
-    C --> U["systemd Uploader<br/>(5s interval)"]
-  end
-
-  subgraph CLOUD["Cloud Control Plane"]
-    API["Flask API on Render<br/>Diagnosis · Resolve AI · Impact"]
-    OR["OpenRouter :free<br/>+ BM25 FRR Runbooks"]
-    FB[("Firebase Auth &<br/>Firestore")]
-    API <--> OR
-    API <--> FB
-  end
-
-  subgraph UI["Vercel React 19 Console"]
-    LIVE["/dashboard/live<br/>(3D WebGL + 5s Poll)"]
-    DEMO["/demo<br/>(5-Tab + Resolve Eval)"]
-    INV["/dashboard/investigate<br/>(Evidence + AI Resolve)"]
-  end
-
-  U -->|"HTTPS POST<br/>/api/telemetry/ingest"| API
-  API -->|"HTTPS GET<br/>/api/live/snapshot"| LIVE
-  FB -->|"Auth + Saved Reports"| UI
-```
+<div align="center">
+  <img src="docs/assets/architecture-diagram.svg" alt="NETSCOPE System Architecture — Ubuntu Lab VM, Render Flask + Resolve AI + Firebase, and Vercel React 19 Console" width="100%" />
+</div>
 
 ---
 
@@ -69,43 +47,45 @@ flowchart LR
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>🧪 5-Tab Interactive Demo (<code>/demo</code>)</h3>
+      <p><img src="https://img.shields.io/badge/DEMO-5--Tab_Walkthrough-EA7850?style=flat-square" alt="Demo" /> <code>/demo</code></p>
+      <b>Interactive Simulation &amp; Benchmarks</b>
       <ul>
-        <li><b>Overview &amp; Topology:</b> Interactive 5-router SVG map, live link/router inspector, and device inventory.</li>
-        <li><b>Diagnostics &amp; Impact:</b> Separates raw symptoms from ranked hypotheses + BFS blast-radius impact.</li>
-        <li><b>Evidence &amp; Incidents:</b> Chronological evidence timeline and incident lifecycle ledger.</li>
-        <li><b>Manual vs NETSCOPE:</b> 4-stage side-by-side comparison showing replaced CLI commands and 96×–250× speedup.</li>
-        <li><b>Benchmark Evaluation:</b> Held-out Top-1, Top-3, Abstention, and Resolve AI evaluation metrics from <code>tools/evaluate_runs.py</code> &amp; <code>tools/evaluate_resolve.py</code>.</li>
-        <li><b>Investigate with AI:</b> Deep-links any demo scenario directly into the authenticated Resolve workflow.</li>
+        <li><b>Isometric Topology:</b> Interactive 5-router SVG map with live link/router inspection.</li>
+        <li><b>Diagnostics &amp; Blast Radius:</b> Separates raw symptoms from ranked hypotheses &amp; BFS impact.</li>
+        <li><b>Manual vs NETSCOPE:</b> 4-stage CLI comparison showing <b>96×–250×</b> faster localization.</li>
+        <li><b>Benchmark &amp; AI Handoff:</b> Held-out + Resolve evaluation metrics with <i>Investigate with AI ↗</i>.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
-      <h3>📡 Live Control Room (<code>/dashboard/live</code>)</h3>
+      <p><img src="https://img.shields.io/badge/LIVE-3D_%2B_2D_Control_Room-578866?style=flat-square" alt="Live" /> <code>/dashboard/live</code></p>
+      <b>Real-Time Containerlab Telemetry</b>
       <ul>
-        <li><b>Interactive 3D &amp; 2D Topology:</b> Three.js / React Three Fiber 3D network map with broken-cable L1 faults, amber BGP states, evidence drawers, and automatic 2D fallback.</li>
-        <li><b>~5s End-to-End Updates:</b> Parallel collector + 5s uploader + 5s UI auto-check polling.</li>
-        <li><b>Insightful Trend Charts:</b> Auto-generated plain-English insight banner, clickable link pills, and <code>Per-link (5)</code> vs <code>Directional (10)</code> toggle.</li>
-        <li><b>Link Reachability &amp; Incidents:</b> Bidirectional reply/loss/RTT matrix plus expandable <code>ACTIVE</code> / <code>RESOLVED</code> incident history cards.</li>
+        <li><b>Interactive 3D &amp; 2D Map:</b> Three.js / R3F topology with L1 broken cables, amber BGP states &amp; 2D fallback.</li>
+        <li><b>~5s End-to-End Refresh:</b> Parallel <code>ThreadPool</code> collector + 5s uploader + 5s UI auto-poll.</li>
+        <li><b>Directional Trends:</b> Insight banner, link pills &amp; <code>Per-link (5)</code> vs <code>Directional (10)</code> charts.</li>
+        <li><b>Incident Ledger:</b> Bidirectional reachability table + expandable <code>ACTIVE</code> / <code>RESOLVED</code> cards.</li>
       </ul>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🤖 AI Investigation &amp; Recovery (<code>/dashboard/investigate</code>)</h3>
+      <p><img src="https://img.shields.io/badge/RESOLVE-LangGraph_%2B_OpenRouter-7C3AED?style=flat-square" alt="Resolve" /> <code>/dashboard/investigate</code></p>
+      <b>Evidence-Grounded AI &amp; Verification</b>
       <ul>
-        <li>Works on both <b>Simulated</b> fixtures and <b>Live</b> stored snapshots (with <code>409 SNAPSHOT_MISMATCH</code> freshness guard).</li>
-        <li><b>NETSCOPE Resolve (Read-Only Advisory):</b> Bounded LangGraph workflow + OpenRouter <code>:free</code> inference + BM25 FRR runbook RAG + deterministic fallbacks (<code>execution_permitted = false</code>).</li>
-        <li><b>Impact, What-If &amp; Human Gate:</b> Service impact &amp; simulated what-if comparison, engineer approval, work-order assignment, manual intervention tracking, and strict post-intervention <code>LIVE_VERIFICATION</code>.</li>
-        <li><b>Evidence &amp; Coverage:</b> Cross-layer contradiction checks, router/probe coverage gaps, and Firestore persistence.</li>
+        <li><b>Read-Only AI Advisory:</b> Bounded LangGraph + OpenRouter <code>:free</code> + BM25 FRR RAG (<code>execution_permitted = false</code>).</li>
+        <li><b>Freshness Guard:</b> Enforces <code>409 SNAPSHOT_MISMATCH</code> protection on live snapshots.</li>
+        <li><b>Human-in-the-Loop Gate:</b> Engineer approval, work-order assignment &amp; manual intervention log.</li>
+        <li><b>Strict Live Verification:</b> Post-intervention <code>LIVE_VERIFICATION</code> persisted in Firestore.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
-      <h3>⚙️ Account &amp; Preferences (<code>/dashboard/settings</code>)</h3>
+      <p><img src="https://img.shields.io/badge/SECURITY-Firebase_%2B_Settings-2563EB?style=flat-square" alt="Settings" /> <code>/dashboard/settings</code></p>
+      <b>Fail-Closed Auth &amp; Diagnostics</b>
       <ul>
-        <li>Account overview strip (verification badge, provider, saved report count, last sign-in).</li>
-        <li>Profile editing, email verification, password management, and guarded account deletion.</li>
-        <li><b>Live Monitoring Preferences:</b> Custom default polling interval and chart granularity saved locally.</li>
-        <li><b>Inline API Health Check:</b> One-click <code>/api/health</code> latency check against Render.</li>
+        <li><b>Revocation-Checked Auth:</b> Firebase ID tokens (<code>check_revoked=True</code>) + UID allowlist.</li>
+        <li><b>Account Controls:</b> Verification status, profile editing, password reset &amp; guarded deletion.</li>
+        <li><b>UI Preferences:</b> Custom default polling interval &amp; chart granularity persisted locally.</li>
+        <li><b>API Health Probe:</b> One-click Render <code>/api/health</code> latency check inside settings.</li>
       </ul>
     </td>
   </tr>
@@ -113,26 +93,11 @@ flowchart LR
 
 ---
 
-## 3. Network Topology (`PS-035`)
+## 3. Network Topology (`PS-035`) &amp; Resolve Pipeline
 
-```mermaid
-flowchart LR
-  R1(("R1<br/>AS 65001<br/>192.168.1.1/32")) ---|"10.0.12.0/30<br/>eth1 ↔ eth1"| R2(("R2<br/>AS 65002<br/>192.168.2.1/32"))
-  R1 ---|"10.0.13.0/30<br/>eth2 ↔ eth1"| R3(("R3<br/>AS 65003<br/>192.168.3.1/32"))
-  R2 ---|"10.0.24.0/30<br/>eth2 ↔ eth1"| R4(("R4<br/>AS 65004<br/>192.168.4.1/32"))
-  R3 ---|"10.0.34.0/30<br/>eth2 ↔ eth2"| R4
-  R4 ---|"10.0.45.0/30<br/>eth3 ↔ eth1"| R5(("R5<br/>AS 65005<br/>192.168.5.1/32"))
-```
-
-### Diagnostic Correlation Pipeline
-
-```mermaid
-flowchart LR
-  A["1. Collect<br/>BGP · Links · Probes · Logs"] --> B["2. Detect<br/>Interface & Session Anomalies"]
-  B --> C["3. Correlate<br/>Rank Candidate Root Links"]
-  C --> D["4. Assess Impact<br/>BFS Partition & Redundancy"]
-  D --> E["5. Track Incidents<br/>ACTIVE ⇄ RESOLVED"]
-```
+<div align="center">
+  <img src="docs/assets/topology-pipeline.svg" alt="PS-035 Five-Router Topology and 5-Stage Diagnosis and Resolve Pipeline" width="100%" />
+</div>
 
 ---
 

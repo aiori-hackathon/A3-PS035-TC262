@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="PS-035 Five-Router Network Topology and Diagnostic Resolve Pipeline">
+  <defs>
+    <linearGradient id="topoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#191715"/>
+      <stop offset="100%" stop-color="#231E1B"/>
+    </linearGradient>
+    <pattern id="topoGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#F5EFE6" fill-opacity="0.05"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="360" rx="22" fill="url(#topoBg)"/>
+  <rect width="1200" height="360" rx="22" fill="url(#topoGrid)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="358.5" rx="21.25" fill="none" stroke="#F5EFE6" stroke-opacity="0.12" stroke-width="1.5"/>
+
+  <!-- LEFT: PS-035 TOPOLOGY -->
+  <g transform="translate(32, 26)">
+    <rect width="650" height="308" rx="18" fill="#141210" fill-opacity="0.82" stroke="#F5EFE6" stroke-opacity="0.12"/>
+    <text x="24" y="34" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">PS-035 Five-Router Topology</text>
+    <text x="24" y="54" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">FRRouting 10.7.1 · eBGP Mesh · /30 Point-to-Point Subnets</text>
+
+    <!-- Link lines -->
+    <line x1="94" y1="124" x2="94" y2="236" stroke="#EA7850" stroke-width="3"/>
+    <line x1="94" y1="124" x2="294" y2="108" stroke="#7AC793" stroke-width="3"/>
+    <line x1="94" y1="236" x2="404" y2="206" stroke="#7AC793" stroke-width="3"/>
+    <line x1="294" y1="108" x2="404" y2="206" stroke="#7AC793" stroke-width="3"/>
+    <line x1="404" y1="206" x2="564" y2="152" stroke="#7AC793" stroke-width="3"/>
+
+    <!-- Subnet Badges -->
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" text-anchor="middle">
+      <rect x="26" y="166" width="84" height="22" rx="6" fill="#2A1F1B" stroke="#EA7850" stroke-opacity="0.5"/>
+      <text x="68" y="181" fill="#FFD8C7">10.0.12.0/30</text>
+
+      <rect x="148" y="88" width="86" height="22" rx="6" fill="#1E2821" stroke="#578866" stroke-opacity="0.6"/>
+      <text x="191" y="103" fill="#B6EBC5">10.0.13.0/30</text>
+
+      <rect x="196" y="218" width="86" height="22" rx="6" fill="#1E2821" stroke="#578866" stroke-opacity="0.6"/>
+      <text x="239" y="233" fill="#B6EBC5">10.0.24.0/30</text>
+
+      <rect x="322" y="132" width="86" height="22" rx="6" fill="#1E2821" stroke="#578866" stroke-opacity="0.6"/>
+      <text x="365" y="147" fill="#B6EBC5">10.0.34.0/30</text>
+
+      <rect x="446" y="150" width="86" height="22" rx="6" fill="#1E2821" stroke="#578866" stroke-opacity="0.6"/>
+      <text x="489" y="165" fill="#B6EBC5">10.0.45.0/30</text>
+    </g>
+
+    <!-- Router Nodes -->
+    <g font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">
+      <!-- R1 -->
+      <circle cx="94" cy="124" r="28" fill="#25211D" stroke="#EA7850" stroke-width="2.5"/>
+      <text x="94" y="122" fill="#FAF7F2" font-size="14" font-weight="800">R1</text>
+      <text x="94" y="137" fill="#FFB899" font-family="ui-monospace, monospace" font-size="9.5">AS 65001</text>
+      <text x="94" y="86" fill="#A89F95" font-family="ui-monospace, monospace" font-size="10">192.168.1.1/32</text>
+
+      <!-- R2 -->
+      <circle cx="94" cy="236" r="28" fill="#25211D" stroke="#EA7850" stroke-width="2.5"/>
+      <text x="94" y="234" fill="#FAF7F2" font-size="14" font-weight="800">R2</text>
+      <text x="94" y="249" fill="#FFB899" font-family="ui-monospace, monospace" font-size="9.5">AS 65002</text>
+      <text x="94" y="280" fill="#A89F95" font-family="ui-monospace, monospace" font-size="10">192.168.2.1/32</text>
+
+      <!-- R3 -->
+      <circle cx="294" cy="108" r="28" fill="#25211D" stroke="#7AC793" stroke-width="2.5"/>
+      <text x="294" y="106" fill="#FAF7F2" font-size="14" font-weight="800">R3</text>
+      <text x="294" y="121" fill="#9EE2B2" font-family="ui-monospace, monospace" font-size="9.5">AS 65003</text>
+      <text x="294" y="72" fill="#A89F95" font-family="ui-monospace, monospace" font-size="10">192.168.3.1/32</text>
+
+      <!-- R4 -->
+      <circle cx="404" cy="206" r="28" fill="#25211D" stroke="#7AC793" stroke-width="2.5"/>
+      <text x="404" y="204" fill="#FAF7F2" font-size="14" font-weight="800">R4</text>
+      <text x="404" y="219" fill="#9EE2B2" font-family="ui-monospace, monospace" font-size="9.5">AS 65004</text>
+      <text x="404" y="252" fill="#A89F95" font-family="ui-monospace, monospace" font-size="10">192.168.4.1/32</text>
+
+      <!-- R5 -->
+      <circle cx="564" cy="152" r="28" fill="#25211D" stroke="#7AC793" stroke-width="2.5"/>
+      <text x="564" y="150" fill="#FAF7F2" font-size="14" font-weight="800">R5</text>
+      <text x="564" y="165" fill="#9EE2B2" font-family="ui-monospace, monospace" font-size="9.5">AS 65005</text>
+      <text x="564" y="114" fill="#A89F95" font-family="ui-monospace, monospace" font-size="10">192.168.5.1/32</text>
+    </g>
+  </g>
+
+  <!-- RIGHT: 5-STAGE PIPELINE -->
+  <g transform="translate(706, 26)">
+    <rect width="462" height="308" rx="18" fill="#141210" fill-opacity="0.82" stroke="#F5EFE6" stroke-opacity="0.12"/>
+    <text x="24" y="34" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Diagnosis &amp; Resolve Pipeline</text>
+    <text x="24" y="54" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Deterministic Correlation + Human-Gated AI Advisory</text>
+
+    <g transform="translate(22, 74)" font-family="ui-sans-serif, system-ui, sans-serif">
+      <rect width="418" height="38" rx="10" fill="#221E1B" stroke="#F5EFE6" stroke-opacity="0.12"/>
+      <text x="14" y="24" fill="#EA7850" font-family="ui-monospace, monospace" font-size="12" font-weight="700">01</text>
+      <text x="42" y="24" fill="#FAF7F2" font-size="13" font-weight="600">Collect Telemetry</text>
+      <text x="404" y="24" fill="#A89F95" font-family="ui-monospace, monospace" font-size="11" text-anchor="end">BGP · ip link · ICMP · Syslog</text>
+
+      <g transform="translate(0, 46)">
+        <rect width="418" height="38" rx="10" fill="#221E1B" stroke="#F5EFE6" stroke-opacity="0.12"/>
+        <text x="14" y="24" fill="#EA7850" font-family="ui-monospace, monospace" font-size="12" font-weight="700">02</text>
+        <text x="42" y="24" fill="#FAF7F2" font-size="13" font-weight="600">Correlate &amp; Rank</text>
+        <text x="404" y="24" fill="#A89F95" font-family="ui-monospace, monospace" font-size="11" text-anchor="end">L1 vs BGP · Candidate Links</text>
+      </g>
+
+      <g transform="translate(0, 92)">
+        <rect width="418" height="38" rx="10" fill="#221E1B" stroke="#A78BFA" stroke-opacity="0.4"/>
+        <text x="14" y="24" fill="#C4B5FD" font-family="ui-monospace, monospace" font-size="12" font-weight="700">03</text>
+        <text x="42" y="24" fill="#FAF7F2" font-size="13" font-weight="600">Resolve AI + RAG</text>
+        <text x="404" y="24" fill="#C4B5FD" font-family="ui-monospace, monospace" font-size="11" text-anchor="end">OpenRouter :free · BM25 FRR</text>
+      </g>
+
+      <g transform="translate(0, 138)">
+        <rect width="418" height="38" rx="10" fill="#221E1B" stroke="#F5EFE6" stroke-opacity="0.12"/>
+        <text x="14" y="24" fill="#EA7850" font-family="ui-monospace, monospace" font-size="12" font-weight="700">04</text>
+        <text x="42" y="24" fill="#FAF7F2" font-size="13" font-weight="600">Impact &amp; What-If</text>
+        <text x="404" y="24" fill="#A89F95" font-family="ui-monospace, monospace" font-size="11" text-anchor="end">BFS Partitions · Redundancy</text>
+      </g>
+
+      <g transform="translate(0, 184)">
+        <rect width="418" height="38" rx="10" fill="#1E2821" stroke="#578866" stroke-opacity="0.6"/>
+        <text x="14" y="24" fill="#7AC793" font-family="ui-monospace, monospace" font-size="12" font-weight="700">05</text>
+        <text x="42" y="24" fill="#FAF7F2" font-size="13" font-weight="600">Human Gate &amp; Verify</text>
+        <text x="404" y="24" fill="#9EE2B2" font-family="ui-monospace, monospace" font-size="11" text-anchor="end">Approve · LIVE_VERIFICATION</text>
+      </g>
+    </g>
+  </g>
+</svg>

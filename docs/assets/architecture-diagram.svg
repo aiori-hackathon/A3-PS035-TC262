@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-label="NETSCOPE System Architecture: Ubuntu Lab VM to Render Cloud Control Plane to Vercel React 19 Console">
+  <defs>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#191715"/>
+      <stop offset="100%" stop-color="#241F1C"/>
+    </linearGradient>
+    <pattern id="archGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#F5EFE6" fill-opacity="0.05"/>
+    </pattern>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#EA7850"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7AC793"/>
+    </marker>
+    <marker id="arrowBoth" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D6CEC4"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="400" rx="22" fill="url(#archBg)"/>
+  <rect width="1200" height="400" rx="22" fill="url(#archGrid)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="398.5" rx="21.25" fill="none" stroke="#F5EFE6" stroke-opacity="0.12" stroke-width="1.5"/>
+
+  <!-- Top Label -->
+  <text x="38" y="38" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">SYSTEM ARCHITECTURE · READ-ONLY CLOUD BOUNDARY</text>
+  <rect x="936" y="20" width="226" height="26" rx="13" fill="#578866" fill-opacity="0.2" stroke="#578866" stroke-opacity="0.6"/>
+  <text x="1049" y="37" fill="#9EE2B2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="600" text-anchor="middle">Zero Cloud SSH / Docker Access</text>
+
+  <!-- COLUMN 1: UBUNTU LAB VM -->
+  <g transform="translate(38, 66)">
+    <rect width="316" height="296" rx="18" fill="#141210" fill-opacity="0.85" stroke="#EA7850" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="18" y="18" width="150" height="24" rx="8" fill="#EA7850" fill-opacity="0.18"/>
+    <text x="93" y="34" fill="#FFB899" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" text-anchor="middle">UBUNTU LAB VM</text>
+    <text x="18" y="66" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="700">Containerlab PS-035</text>
+
+    <!-- Box 1 -->
+    <rect x="18" y="84" width="280" height="56" rx="12" fill="#221E1B" stroke="#F5EFE6" stroke-opacity="0.12"/>
+    <text x="34" y="108" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="600">5 FRRouting 10.7 Routers</text>
+    <text x="34" y="128" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">R1–R5 · AS 65001–65005 · 5 Links</text>
+
+    <!-- Box 2 -->
+    <rect x="18" y="152" width="280" height="58" rx="12" fill="#221E1B" stroke="#F5EFE6" stroke-opacity="0.12"/>
+    <text x="34" y="176" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="600">Parallel Collector + Probes</text>
+    <text x="34" y="196" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">~2s ThreadPool · BGP · ip link · ICMP</text>
+
+    <!-- Box 3 -->
+    <rect x="18" y="222" width="280" height="56" rx="12" fill="#221E1B" stroke="#EA7850" stroke-opacity="0.4"/>
+    <text x="34" y="246" fill="#FFD8C7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="600">netscope-telemetry.service</text>
+    <text x="34" y="266" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Hardened systemd · 5s HTTPS Push</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="354" y1="214" x2="432" y2="214" stroke="#EA7850" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+  <rect x="358" y="176" width="70" height="28" rx="6" fill="#2B231E"/>
+  <text x="393" y="189" fill="#FFB899" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" text-anchor="middle">POST</text>
+  <text x="393" y="200" fill="#D6CEC4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" text-anchor="middle">/ingest</text>
+
+  <!-- COLUMN 2: CLOUD CONTROL PLANE -->
+  <g transform="translate(438, 66)">
+    <rect width="340" height="296" rx="18" fill="#141210" fill-opacity="0.85" stroke="#7AC793" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="18" y="18" width="186" height="24" rx="8" fill="#578866" fill-opacity="0.24"/>
+    <text x="111" y="34" fill="#9EE2B2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" text-anchor="middle">CLOUD CONTROL PLANE</text>
+    <text x="18" y="66" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="700">Render Flask + Resolve AI</text>
+
+    <!-- Render Core -->
+    <rect x="18" y="84" width="304" height="62" rx="12" fill="#221E1B" stroke="#7AC793" stroke-opacity="0.4"/>
+    <text x="34" y="108" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="600">Gunicorn API + Diagnosis Engine</text>
+    <text x="34" y="129" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">/api/live/snapshot · /api/resolve/*</text>
+
+    <!-- OpenRouter + RAG -->
+    <rect x="18" y="158" width="146" height="120" rx="12" fill="#221E1B" stroke="#A78BFA" stroke-opacity="0.45"/>
+    <text x="32" y="184" fill="#DDD6FE" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">OpenRouter :free</text>
+    <text x="32" y="204" fill="#C4B5FD" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">LangGraph</text>
+    <text x="32" y="222" fill="#A89F95" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">BM25 FRR RAG</text>
+    <text x="32" y="240" fill="#A89F95" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Pydantic Schemas</text>
+    <text x="32" y="258" fill="#9EE2B2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">Read-Only Policy</text>
+
+    <!-- Firebase -->
+    <rect x="176" y="158" width="146" height="120" rx="12" fill="#221E1B" stroke="#F59E0B" stroke-opacity="0.45"/>
+    <text x="190" y="184" fill="#FDE68A" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">Firebase &amp; Store</text>
+    <text x="190" y="204" fill="#FCD34D" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">check_revoked=True</text>
+    <text x="190" y="222" fill="#A89F95" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">UID Allowlist</text>
+    <text x="190" y="240" fill="#A89F95" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Firestore Runs</text>
+    <text x="190" y="258" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">_netscope_private</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="778" y1="214" x2="854" y2="214" stroke="#7AC793" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <rect x="782" y="176" width="68" height="28" rx="6" fill="#1C2920"/>
+  <text x="816" y="189" fill="#9EE2B2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" text-anchor="middle">HTTPS</text>
+  <text x="816" y="200" fill="#D6CEC4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" text-anchor="middle">Bearer</text>
+
+  <!-- COLUMN 3: VERCEL CONSOLE -->
+  <g transform="translate(860, 66)">
+    <rect width="302" height="296" rx="18" fill="#141210" fill-opacity="0.85" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="18" y="18" width="176" height="24" rx="8" fill="#3B82F6" fill-opacity="0.2"/>
+    <text x="106" y="34" fill="#BFDBFE" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" text-anchor="middle">VERCEL REACT 19 UI</text>
+    <text x="18" y="66" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="700">Operations Console</text>
+
+    <rect x="18" y="84" width="266" height="56" rx="12" fill="#221E1B" stroke="#F5EFE6" stroke-opacity="0.12"/>
+    <text x="34" y="108" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="600">/dashboard/live</text>
+    <text x="34" y="128" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">3D WebGL + 2D Map · 5s Poll</text>
+
+    <rect x="18" y="152" width="266" height="58" rx="12" fill="#221E1B" stroke="#F5EFE6" stroke-opacity="0.12"/>
+    <text x="34" y="176" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="600">/dashboard/investigate</text>
+    <text x="34" y="196" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Resolve AI · Approval · Verify</text>
+
+    <rect x="18" y="222" width="266" height="56" rx="12" fill="#221E1B" stroke="#F5EFE6" stroke-opacity="0.12"/>
+    <text x="34" y="246" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="600">/demo &amp; /dashboard/settings</text>
+    <text x="34" y="266" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">5-Tab Demo · Benchmark · Health</text>
+  </g>
+</svg>
