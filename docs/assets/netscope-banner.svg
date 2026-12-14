@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="NETSCOPE Resolve — Evidence-Led Network Fault Localization and Live Telemetry Control Room">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#191715"/>
+      <stop offset="55%" stop-color="#221E1B"/>
+      <stop offset="100%" stop-color="#2B231E"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EA7850"/>
+      <stop offset="60%" stop-color="#F0A875"/>
+      <stop offset="100%" stop-color="#578866"/>
+    </linearGradient>
+    <radialGradient id="glowOrange" cx="78%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#EA7850" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#EA7850" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#F5EFE6" fill-opacity="0.06"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="300" rx="22" fill="url(#bgGrad)"/>
+  <rect width="1200" height="300" rx="22" fill="url(#dotGrid)"/>
+  <rect width="1200" height="300" rx="22" fill="url(#glowOrange)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="298.5" rx="21.25" fill="none" stroke="#F5EFE6" stroke-opacity="0.12" stroke-width="1.5"/>
+  <rect x="48" y="36" width="180" height="3" rx="1.5" fill="url(#accentGrad)"/>
+
+  <!-- Eyebrow -->
+  <g transform="translate(48, 56)">
+    <rect width="348" height="28" rx="14" fill="#F5EFE6" fill-opacity="0.07" stroke="#EA7850" stroke-opacity="0.35"/>
+    <circle cx="16" cy="14" r="4.5" fill="#EA7850"/>
+    <text x="30" y="18.5" fill="#F5EFE6" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="1.4">PS-035 · EVIDENCE-LED NETWORK INTELLIGENCE</text>
+  </g>
+
+  <!-- Brand Title -->
+  <text x="48" y="150" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="58" font-weight="800" letter-spacing="-1.2">NETSCOPE <tspan fill="#EA7850" font-weight="700">Resolve</tspan></text>
+
+  <!-- Subtitle -->
+  <text x="48" y="186" fill="#D6CEC4" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="400">Live 5-Router Containerlab Telemetry · 3D Topology · LangGraph + OpenRouter :free Advisory</text>
+
+  <!-- Bottom Highlight Pills -->
+  <g transform="translate(48, 222)" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">
+    <rect width="136" height="32" rx="10" fill="#578866" fill-opacity="0.22" stroke="#578866" stroke-opacity="0.65"/>
+    <circle cx="16" cy="16" r="4" fill="#7AC793"/>
+    <text x="28" y="20.5" fill="#E6F4EA">~5s Live Sync</text>
+
+    <g transform="translate(148, 0)">
+      <rect width="174" height="32" rx="10" fill="#F5EFE6" fill-opacity="0.08" stroke="#F5EFE6" stroke-opacity="0.22"/>
+      <text x="16" y="20.5" fill="#FAF7F2">179 / 179 Tests Passing</text>
+    </g>
+
+    <g transform="translate(334, 0)">
+      <rect width="178" height="32" rx="10" fill="#EA7850" fill-opacity="0.16" stroke="#EA7850" stroke-opacity="0.55"/>
+      <text x="16" y="20.5" fill="#FFD8C7">Read-Only Safe Advisory</text>
+    </g>
+  </g>
+
+  <!-- Right-side 5-Router PS-035 Topology Diagram (R1-R2, R1-R3, R2-R4, R3-R4, R4-R5) -->
+  <g transform="translate(760, 38)">
+    <rect width="392" height="224" rx="18" fill="#141210" fill-opacity="0.65" stroke="#F5EFE6" stroke-opacity="0.12"/>
+    <text x="20" y="28" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="1.1">PS-035 LAB TOPOLOGY · R1–R5</text>
+
+    <!-- Exact 5 Links -->
+    <line x1="76" y1="84" x2="76" y2="162" stroke="#EA7850" stroke-width="2.6" stroke-dasharray="5 4"/>
+    <line x1="76" y1="84" x2="196" y2="70" stroke="#7AC793" stroke-width="2.5"/>
+    <line x1="76" y1="162" x2="256" y2="144" stroke="#7AC793" stroke-width="2.5"/>
+    <line x1="196" y1="70" x2="256" y2="144" stroke="#7AC793" stroke-width="2.5"/>
+    <line x1="256" y1="144" x2="342" y2="112" stroke="#7AC793" stroke-width="2.5"/>
+
+    <!-- Exact 5 Nodes -->
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" text-anchor="middle">
+      <circle cx="76" cy="84" r="21" fill="#25211D" stroke="#EA7850" stroke-width="2.5"/>
+      <text x="76" y="88" fill="#FAF7F2">R1</text>
+
+      <circle cx="76" cy="162" r="21" fill="#25211D" stroke="#EA7850" stroke-width="2.5"/>
+      <text x="76" y="166" fill="#FAF7F2">R2</text>
+
+      <circle cx="196" cy="70" r="21" fill="#25211D" stroke="#7AC793" stroke-width="2.2"/>
+      <text x="196" y="74" fill="#FAF7F2">R3</text>
+
+      <circle cx="256" cy="144" r="21" fill="#25211D" stroke="#7AC793" stroke-width="2.2"/>
+      <text x="256" y="148" fill="#FAF7F2">R4</text>
+
+      <circle cx="342" cy="112" r="21" fill="#25211D" stroke="#7AC793" stroke-width="2.2"/>
+      <text x="342" y="116" fill="#FAF7F2">R5</text>
+    </g>
+
+    <text x="20" y="206" fill="#A89F95" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">FRR 10.7.1 · AS 65001–65005 · LIVE VERIFIED</text>
+  </g>
+</svg>

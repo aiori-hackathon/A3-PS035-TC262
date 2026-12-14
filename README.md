@@ -1,26 +1,36 @@
 <div align="center">
 
-# 🌐 NETSCOPE
+<a href="https://netscope-tech.vercel.app/">
+  <img src="docs/assets/netscope-banner.svg" alt="NETSCOPE Resolve — Evidence-Led Network Fault Localization & Live Telemetry Control Room" width="100%" />
+</a>
 
-### Evidence-Led Network Fault Localization & Live Telemetry Control Room
+<br /><br />
 
-[![Live Frontend](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://netscope-tech.vercel.app/)
-[![Backend API](https://img.shields.io/badge/API-Render-46E3B7?style=for-the-badge&logo=render&logoColor=000000)](https://netscope-api.onrender.com)
-[![React 19](https://img.shields.io/badge/Frontend-React_19_+_Vite-61DAFB?style=for-the-badge&logo=react&logoColor=000000)](frontend/package.json)
-[![Python Flask](https://img.shields.io/badge/Backend-Python_Flask-3776AB?style=for-the-badge&logo=python&logoColor=white)](app/api/main.py)
-[![Containerlab](https://img.shields.io/badge/Lab-Containerlab_FRR_10.7-EA7850?style=for-the-badge&logo=docker&logoColor=white)](lab/ps035.clab.yml)
-[![Tests](https://img.shields.io/badge/Tests-110_Passing_(41_Py_%7C_69_JS)-578866?style=for-the-badge)](#7-testing--verification)
+[![Live Frontend](https://img.shields.io/badge/Live_App-Vercel-191715?style=for-the-badge&logo=vercel&logoColor=white)](https://netscope-tech.vercel.app/)
+[![Interactive Demo](https://img.shields.io/badge/Interactive_Demo-5_Tabs-EA7850?style=for-the-badge)](https://netscope-tech.vercel.app/demo)
+[![Backend API](https://img.shields.io/badge/API-Render_Live-46E3B7?style=for-the-badge&logo=render&logoColor=000000)](https://netscope-api.onrender.com/api/health)
+[![PR #16](https://img.shields.io/badge/AI_Resolve-PR_%2316_Merged-578866?style=for-the-badge&logo=github&logoColor=white)](https://github.com/aiori-hackathon/A3-PS035-TC262/pull/16)
+[![OpenRouter Free](https://img.shields.io/badge/AI-OpenRouter_:free_+_RAG-7C3AED?style=for-the-badge)](app/resolve/llm_client.py)
+[![Tests](https://img.shields.io/badge/Tests-179_Passing_(99_Py_%7C_80_JS)-2563EB?style=for-the-badge)](#7-testing--verification)
 
-**Problem Statement PS-035** · Collects live telemetry from a 5-router Containerlab network (`R1`–`R5`), separates physical link breaks from BGP/routing failures, and streams real-time root-cause diagnosis to an authenticated React operations console in **~5–10 seconds**.
+**Problem Statement PS-035** · Collects live telemetry from a 5-router Containerlab network (`R1`–`R5`), separates physical link breaks from BGP/routing failures, streams real-time root-cause diagnosis to an interactive 3D/2D React console in **~5–10 seconds**, and adds **NETSCOPE Resolve** — an evidence-grounded AI advisory, impact, and human-in-the-loop recovery verification workflow.
 
-[🚀 Open Live App](https://netscope-tech.vercel.app/) · [🧪 Interactive Demo](https://netscope-tech.vercel.app/demo) · [📡 Architecture](#1-system-architecture) · [⚡ Fault Lab](#6-ubuntu-lab-collector--live-fault-injection)
+[🚀 Open Live App](https://netscope-tech.vercel.app/) · [🧪 Interactive Demo](https://netscope-tech.vercel.app/demo) · [🤖 Resolve Workflow](#2-key-features) · [📡 Architecture](#1-system-architecture) · [⚡ Fault Lab](#6-ubuntu-lab-collector--live-fault-injection)
 
 </div>
 
 ---
 
 > [!IMPORTANT]
-> **Read-Only Cloud Boundary:** Neither the Vercel frontend nor the Render API ever invokes Docker or SSHs into routers. Only the hardened [netscope-telemetry.service](deploy/systemd/netscope-telemetry.service) on the Ubuntu lab VM reads router state and pushes bounded snapshots over HTTPS.
+> **Read-Only Cloud Boundary:** Neither the Vercel frontend nor the Render API ever invokes Docker or SSHs into routers. Only the hardened [netscope-telemetry.service](deploy/systemd/netscope-telemetry.service) on the Ubuntu lab VM reads router state and pushes bounded snapshots over HTTPS. All AI remediation proposals are strictly `READ_ONLY_ADVISORY` (`execution_permitted = false`).
+
+### Verified Live & Recorded Results (`65d2bc3`)
+
+| Experiment | Mode | AI Model & Guardrails | Verification Outcome |
+| :--- | :--- | :--- | :--- |
+| **Live Physical Fault (`RES-7416e4e2d042`)** | `live_snapshot` | `nvidia/nemotron-3.5-super-vl:free` + grounded physical fallback | `R1-R2` restored (`<= 6s` lab convergence) → `LIVE_VERIFICATION` `5/5 PASS` (`24.7s` to `RESOLVED`) |
+| **Recorded BGP Fault (`RES-6cd0dd96bd9c`)** | `recorded_demo` | `nvidia/nemotron-3.5-super-vl:free` (`llm_openrouter`) + BM25 RAG | Diagnosed `R2-R4` (`EV-101`–`EV-106`) → `TSK-870822d71f96` → `RECOVERY_CONFIRMED` |
+| **Healthy Live Abstention (`RES-ab859ecbd9ab`)** | `live_snapshot` | Deterministic abstention gate | `NO_FAULT_DETECTED` (zero false positives or invented targets) |
 
 ---
 
@@ -34,15 +44,17 @@ flowchart LR
   end
 
   subgraph CLOUD["Cloud Control Plane"]
-    API["Flask API on Render<br/>Diagnosis · Impact · Incidents"]
+    API["Flask API on Render<br/>Diagnosis · Resolve AI · Impact"]
+    OR["OpenRouter :free<br/>+ BM25 FRR Runbooks"]
     FB[("Firebase Auth &<br/>Firestore")]
+    API <--> OR
     API <--> FB
   end
 
   subgraph UI["Vercel React 19 Console"]
-    LIVE["/dashboard/live<br/>(5s Auto-Poll)"]
-    DEMO["/demo<br/>(5-Tab Walkthrough)"]
-    INV["/dashboard/investigate<br/>(Evidence & Coverage)"]
+    LIVE["/dashboard/live<br/>(3D WebGL + 5s Poll)"]
+    DEMO["/demo<br/>(5-Tab + Resolve Eval)"]
+    INV["/dashboard/investigate<br/>(Evidence + AI Resolve)"]
   end
 
   U -->|"HTTPS POST<br/>/api/telemetry/ingest"| API
@@ -63,27 +75,28 @@ flowchart LR
         <li><b>Diagnostics &amp; Impact:</b> Separates raw symptoms from ranked hypotheses + BFS blast-radius impact.</li>
         <li><b>Evidence &amp; Incidents:</b> Chronological evidence timeline and incident lifecycle ledger.</li>
         <li><b>Manual vs NETSCOPE:</b> 4-stage side-by-side comparison showing replaced CLI commands and 96×–250× speedup.</li>
-        <li><b>Benchmark Evaluation:</b> Held-out Top-1, Top-3, and Abstention metrics from <code>tools/evaluate_runs.py</code>.</li>
+        <li><b>Benchmark Evaluation:</b> Held-out Top-1, Top-3, Abstention, and Resolve AI evaluation metrics from <code>tools/evaluate_runs.py</code> &amp; <code>tools/evaluate_resolve.py</code>.</li>
+        <li><b>Investigate with AI:</b> Deep-links any demo scenario directly into the authenticated Resolve workflow.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
       <h3>📡 Live Control Room (<code>/dashboard/live</code>)</h3>
       <ul>
+        <li><b>Interactive 3D &amp; 2D Topology:</b> Three.js / React Three Fiber 3D network map with broken-cable L1 faults, amber BGP states, evidence drawers, and automatic 2D fallback.</li>
         <li><b>~5s End-to-End Updates:</b> Parallel collector + 5s uploader + 5s UI auto-check polling.</li>
         <li><b>Insightful Trend Charts:</b> Auto-generated plain-English insight banner, clickable link pills, and <code>Per-link (5)</code> vs <code>Directional (10)</code> toggle.</li>
-        <li><b>Link Reachability Matrix:</b> Clean 5-row adjacency table with bidirectional reply rates, loss %, and un-truncated RTTs.</li>
-        <li><b>Incident History:</b> Structured <code>ACTIVE</code> / <code>RESOLVED</code> cards with severity, duration pills, and expand/collapse toggle.</li>
+        <li><b>Link Reachability &amp; Incidents:</b> Bidirectional reply/loss/RTT matrix plus expandable <code>ACTIVE</code> / <code>RESOLVED</code> incident history cards.</li>
       </ul>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🔍 Guided Investigation (<code>/dashboard/investigate</code>)</h3>
+      <h3>🤖 AI Investigation &amp; Recovery (<code>/dashboard/investigate</code>)</h3>
       <ul>
-        <li>Works on both <b>Simulated</b> fixtures and <b>Live</b> stored snapshots.</li>
-        <li><b>Contradictory Evidence Analysis:</b> Flags cross-layer splits (e.g., 0% probe loss while BGP fails) and directional asymmetry.</li>
-        <li><b>Missing Evidence &amp; Coverage:</b> Tracks router collection, probed links, syslog events, and explicit coverage gaps.</li>
-        <li><b>Save &amp; Export:</b> Persist reports to Firestore, attach operator notes, and export clean summaries.</li>
+        <li>Works on both <b>Simulated</b> fixtures and <b>Live</b> stored snapshots (with <code>409 SNAPSHOT_MISMATCH</code> freshness guard).</li>
+        <li><b>NETSCOPE Resolve (Read-Only Advisory):</b> Bounded LangGraph workflow + OpenRouter <code>:free</code> inference + BM25 FRR runbook RAG + deterministic fallbacks (<code>execution_permitted = false</code>).</li>
+        <li><b>Impact, What-If &amp; Human Gate:</b> Service impact &amp; simulated what-if comparison, engineer approval, work-order assignment, manual intervention tracking, and strict post-intervention <code>LIVE_VERIFICATION</code>.</li>
+        <li><b>Evidence &amp; Coverage:</b> Cross-layer contradiction checks, router/probe coverage gaps, and Firestore persistence.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -128,16 +141,17 @@ flowchart LR
 ```text
 .
 ├── app/
-│   ├── api/            # Flask REST API, Firebase auth security, Firestore telemetry store
+│   ├── api/            # Flask REST API, Resolve blueprint, Firebase auth security, Firestore stores
 │   ├── collector/      # Parallel Docker/FRR telemetry collector, ICMP probes, uploader, fault_lab CLI
 │   ├── diagnosis/      # BGP parser, root-cause correlator, BFS impact analysis, incident tracker
+│   ├── resolve/        # LangGraph workflows, OpenRouter :free client, BM25 RAG, What-If, verification
 │   └── topology.py     # Shared PS-035 topology loader
 ├── deploy/systemd/     # Hardened Ubuntu systemd unit for read-only telemetry upload
-├── docs/               # Deployment, runbook, live-mode, and PS-035 alignment guides
-├── frontend/           # React 19 + Vite workspace, demo fixtures, and unit tests
+├── docs/               # Deployment, Resolve dev, runbook, live-mode, and PS-035 alignment guides
+├── frontend/           # React 19 + Vite + Three.js workspace, Resolve panel, demo fixtures, and tests
 ├── lab/                # Containerlab definition (ps035.clab.yml), FRR configs, 16 fault scenarios
-├── tests/              # Python backend, collector, and benchmark unit tests
-└── tools/              # Benchmark runner, labeler, held-out evaluator, optional ML trainer
+├── tests/              # Python backend, collector, benchmark, and Resolve phase unit tests
+└── tools/              # Benchmark runner, labeler, Resolve evaluator, held-out evaluator, ML trainer
 ```
 
 ---
@@ -216,8 +230,8 @@ Run `sudo python3 -m app.collector.fault_lab list` on the lab VM to inspect all 
 
 | Suite | Command | Coverage |
 | :--- | :--- | :--- |
-| **Backend & Collector** | `python3 -m unittest discover -s tests -q` | **41 tests** (diagnosis, collector, ingest, history, benchmark) |
-| **Frontend Unit Tests** | `cd frontend && npm test` | **69 tests** (demo scenarios, trends, investigation, export, auth) |
+| **Backend, Collector & Resolve** | `python3 -m unittest discover -s tests -q` | **99 tests** (diagnosis, collector, ingest, history, benchmark, Resolve phases 2–9) |
+| **Frontend Unit Tests** | `cd frontend && npm test` | **80 tests** (demo scenarios, navigation, trends, investigation, Resolve API, auth) |
 | **Frontend Lint & Build** | `cd frontend && npm run lint && npm run build` | ESLint + Vite production bundle |
 
 ---
@@ -232,6 +246,16 @@ Run `sudo python3 -m app.collector.fault_lab list` on the lab VM to inspect all 
 | `GET` | `/api/health` | Service health check (`{"service":"NETSCOPE Network Diagnosis API","status":"ok"}`). |
 | `GET` | `/api/live/snapshot` | Authenticated read-only live snapshot, diagnosis, incidents, and probe history. |
 | `POST` | `/api/telemetry/ingest` | Bearer-token-authenticated snapshot ingestion from the Ubuntu lab collector. |
+| `GET` | `/api/resolve/fixtures` | Lists supported recorded demo scenarios for Resolve. |
+| `GET` | `/api/resolve/verification-fixtures` | Lists simulated post-intervention recovery fixtures. |
+| `POST` | `/api/resolve/runs` | Creates an idempotent Resolve AI investigation run (demo or fresh live snapshot). |
+| `GET` | `/api/resolve/runs` | Lists persisted Resolve runs for owner or assigned operator (`?role=assigned`). |
+| `GET` | `/api/resolve/runs/<run_id>` | Retrieves a persisted Resolve run, proposal, impact, and audit trail. |
+| `POST` | `/api/resolve/runs/<run_id>/decision` | Revision-bound engineer approval, rejection, or re-investigation. |
+| `POST` | `/api/resolve/runs/<run_id>/assign` | Assigns an authorized operator work order (`AWAITING_OPERATOR`). |
+| `POST` | `/api/resolve/runs/<run_id>/intervention` | Records manual intervention completion (`AWAITING_VERIFICATION`). |
+| `POST` | `/api/resolve/runs/<run_id>/verify` | Runs deterministic `LIVE_VERIFICATION` or `SIMULATED_VERIFICATION`. |
+| `GET` | `/api/resolve/memory` | Lists trusted incident recovery memory (`live_verified` by default). |
 | `GET` | `/api/telemetry` | Latest local telemetry snapshot (local directory mode). |
 | `GET` | `/api/diagnosis` | Diagnostic engine output for latest local snapshot. |
 | `GET` | `/api/incidents` | Stored incident history records. |
@@ -243,9 +267,20 @@ Run `sudo python3 -m app.collector.fault_lab list` on the lab VM to inspect all 
 
 ## 9. Documentation Index
 
+- [Resolve Development & Evaluation Guide](docs/RESOLVE_DEV.md)
 - [Deployment Guide](docs/DEPLOYMENT.md)
 - [Live Mode Architecture](docs/LIVE_MODE.md)
 - [Live Telemetry Service (systemd)](docs/LIVE_TELEMETRY_SERVICE.md)
 - [Fault Lab Runbook](docs/FAULT_LAB_RUNBOOK.md)
 - [Account Settings Spec](docs/ACCOUNT_SETTINGS.md)
 - [PS-035 Alignment](docs/PS035_ALIGNMENT.md)
+
+---
+
+## 10. Repository Activity
+
+<div align="center">
+  <a href="https://github.com/aiori-hackathon/A3-PS035-TC262">
+    <img src="https://gitbanners.com/aiori-hackathon/A3-PS035-TC262.svg" alt="NETSCOPE Repository Activity Banner" width="100%" />
+  </a>
+</div>
