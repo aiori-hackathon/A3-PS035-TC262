@@ -159,6 +159,16 @@ flask --app app.api.main run --port 5000
 
 ## 6. Ubuntu Lab Collector & Live Fault Injection
 
+### Read-Only Telemetry Signals Collected (Per 5s Cycle)
+
+| Command / Measurement | Information Collected |
+| :--- | :--- |
+| `vtysh -c "show bgp summary"` | BGP neighbour states, session uptime, and received/sent prefixes |
+| `ip -br addr` | Network interface IP addresses across `R1`–`R5` |
+| `ip -br link` | Operational interface link state (`UP` / `DOWN`) |
+| `docker logs` | Recent router/container syslog and control-plane events |
+| `ICMP probes` (`ping`) | Bidirectional link connectivity, packet loss `%`, and round-trip latency (RTT) |
+
 On the Ubuntu lab VM (with Docker and Containerlab installed):
 
 ```bash
