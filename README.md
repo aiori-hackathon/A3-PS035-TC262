@@ -159,21 +159,12 @@ flask --app app.api.main run --port 5000
 
 ## 6. Ubuntu Lab Collector & Live Fault Injection
 
-### Read-Only Telemetry Signals Collected (Per 5s Cycle)
-
-| Command / Measurement | Information Collected |
-| :--- | :--- |
-| `vtysh -c "show bgp summary"` | BGP neighbour states, session uptime, and received/sent prefixes |
-| `ip -br addr` | Network interface IP addresses across `R1`–`R5` |
-| `ip -br link` | Operational interface link state (`UP` / `DOWN`) |
-| `docker logs` | Recent router/container syslog and control-plane events |
-| `ICMP probes` (`ping`) | Bidirectional link connectivity, packet loss `%`, and round-trip latency (RTT) |
-
 On the Ubuntu lab VM (with Docker and Containerlab installed):
 
 ```bash
-# 1. Deploy the 5-router Containerlab topology
+# 1. Deploy or inspect the 5-router Containerlab topology
 sudo containerlab deploy -t lab/ps035.clab.yml --reconfigure
+sudo containerlab inspect -t lab/ps035.clab.yml
 
 # 2. Verify all 5 containers and the telemetry uploader service
 sudo python3 -m app.collector.fault_lab check
@@ -182,6 +173,25 @@ sudo systemctl status netscope-telemetry.service
 # 3. Inject & restore a fault (updates /dashboard/live in ~5–10s)
 sudo python3 -m app.collector.fault_lab apply link_r1_r2_down --confirm-lab ps035
 sudo python3 -m app.collector.fault_lab restore link_r1_r2_down --confirm-lab ps035
+```
+
+### Direct Router Inspection Commands (Copy-Paste Ready on Ubuntu)
+
+```bash
+# 1. BGP neighbour status (FRRouting vtysh inside container)
+docker exec clab-ps035-r1 vtysh -c "show bgp summary"
+
+# 2. Interface IP addresses
+docker exec clab-ps035-r1 ip -br addr
+
+# 3. Interface operational state (UP / DOWN)
+docker exec clab-ps035-r1 ip -br link
+
+# 4. Container / router logs (runs directly on Ubuntu host)
+docker logs --since 5m --tail 100 clab-ps035-r1
+
+# 5. Bidirectional ICMP probe (source IP bound to R1's link IP)
+docker exec clab-ps035-r1 ping -n -i 0.2 -I 10.0.12.1 -c 3 -W 1 10.0.12.2
 ```
 
 <details>
